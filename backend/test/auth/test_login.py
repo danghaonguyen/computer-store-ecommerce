@@ -3,7 +3,6 @@ from uuid import uuid4
 prefix_register = "/auth/register"
 prefix_login = "/auth/login"
 
-
 # TEST LOGIN SUCCESS
 async def test_login_success(client):
 
