@@ -221,6 +221,6 @@ async def delete_product_image(product_id: int, image_id: int,
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to delete product image")
 
-    return {"message" : "Product Image deleted successfully"}
+    return {"message" : "Product image deleted successfully"}
 
     
