@@ -3,17 +3,17 @@ from decimal import Decimal
 
 prefix_login = "/auth/login"
 prefix_product = "/admin/products"
+account = {
+    "email" : "haonguyen@gmail.com",
+    "password" : "password2503"
+}
 
 # TEST CREATE PRODUCT
 async def test_create_product(client):
 
     unique_id = uuid4().hex[:10]
 
-    login_response = await client.post(prefix_login,
-                                       json={
-                                           "email" : "haonguyen@gmail.com",
-                                           "password": "password2503"
-                                       })
+    login_response = await client.post(prefix_login, json=account)
 
     assert login_response.status_code == 200
 
@@ -42,11 +42,7 @@ async def test_create_product(client):
 # TEST GET PRODUCTS
 async def test_get_products(client):
 
-    login_response = await client.post(prefix_login,
-                                           json={
-                                               "email" : "haonguyen@gmail.com",
-                                               "password": "password2503"
-                                           })
+    login_response = await client.post(prefix_login, json=account)
 
     assert login_response.status_code == 200
 
@@ -68,11 +64,7 @@ async def test_get_products(client):
 # TEST GET PRODUCT BY ID
 async def test_get_product_id(client):
 
-    login_response = await client.post(prefix_login, 
-                                       json={
-                                           "email": "haonguyen@gmail.com",
-                                           "password": "password2503"
-                                       })
+    login_response = await client.post(prefix_login, json=account)
 
     assert login_response.status_code == 200
 
@@ -102,11 +94,7 @@ async def test_update_product_id(client):
 
     unique_id = uuid4().hex[:10]
 
-    login_response = await client.post(prefix_login, 
-                                       json={
-                                           "email" : "haonguyen@gmail.com",
-                                           "password": "password2503"
-                                       })
+    login_response = await client.post(prefix_login, json=account)
 
     assert login_response.status_code == 200
 
@@ -139,11 +127,7 @@ async def test_update_product_id(client):
 # TEST UPDATE PRODUCT STATUS
 async def test_update_product_status(client):
 
-    login_response = await client.post(prefix_login, 
-                                       json={
-                                           "email" : "haonguyen@gmail.com",
-                                           "password": "password2503"
-                                       })
+    login_response = await client.post(prefix_login, json=account)
 
     assert login_response.status_code == 200
 
@@ -175,11 +159,7 @@ async def test_update_product_status(client):
 # TEST DELETE PRODUCT
 async def test_delete_product(client):
 
-    login_response = await client.post(prefix_login, 
-                                       json={
-                                           "email" : "haonguyen@gmail.com",
-                                           "password": "password2503"
-                                       })
+    login_response = await client.post(prefix_login, json=account)
 
     assert login_response.status_code == 200
 
