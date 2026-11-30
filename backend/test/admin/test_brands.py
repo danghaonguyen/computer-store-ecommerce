@@ -2,18 +2,17 @@ from uuid import uuid4
 
 prefix_login = "/auth/login"
 prefix_brand = "/admin/brands"
-
+account = {
+    "email" : "haonguyen@gmail.com",
+    "password" : "password2503"
+}
 
 # TEST CREATE CATEGORY
 async def test_create_category(client):
 
     unique_id = uuid4().hex[:10]
 
-    login_response = await client.post(prefix_login, 
-                                       json={
-                                           "email" : "haonguyen@gmail.com",
-                                           "password": "password2503"
-                                       })
+    login_response = await client.post(prefix_login, json=account)
 
     assert login_response.status_code == 200
 
@@ -38,11 +37,7 @@ async def test_create_category(client):
 # TEST GET CATEGORIES
 async def test_get_categories(client):
 
-    login_response = await client.post(prefix_login, 
-                                       json={
-                                           "email" : "haonguyen@gmail.com",
-                                           "password" : "password2503"
-                                       })
+    login_response = await client.post(prefix_login, json=account)
 
     assert login_response.status_code == 200
 
@@ -63,11 +58,7 @@ async def test_get_categories(client):
 # TEST GET CATEGORY BY ID
 async def test_get_category_id(client):
 
-    login_response = await client.post(prefix_login, 
-                                       json={
-                                           "email" : "haonguyen@gmail.com",
-                                           "password": "password2503"
-                                       })
+    login_response = await client.post(prefix_login, json=account)
 
     assert login_response.status_code == 200
 
@@ -95,11 +86,7 @@ async def test_get_category_id(client):
 # TEST UPDATE CATEGORY
 async def test_update_category_id(client):
 
-    login_response = await client.post(prefix_login, 
-                                       json={
-                                           "email" : "haonguyen@gmail.com",
-                                           "password" : "password2503"
-                                       })
+    login_response = await client.post(prefix_login, json=account)
 
     assert login_response.status_code == 200
 
@@ -134,11 +121,7 @@ async def test_update_category_id(client):
 # TEST UPDATE CATEGORY STATUS
 async def test_update_category_status(client):
 
-    login_response = await client.post(prefix_login, 
-                                       json={
-                                           "email" : "haonguyen@gmail.com",
-                                           "password": "password2503"
-                                       })
+    login_response = await client.post(prefix_login, json=account)
 
     assert login_response.status_code == 200
 
@@ -170,11 +153,7 @@ async def test_update_category_status(client):
 # TEST DELETE CATEGORY
 async def test_delete_category(client):
 
-    login_response = await client.post(prefix_login, 
-                                       json={
-                                           "email" : "haonguyen@gmail.com",
-                                           "password": "password2503"
-                                       })
+    login_response = await client.post(prefix_login, json=account)
 
     assert login_response.status_code == 200
 
