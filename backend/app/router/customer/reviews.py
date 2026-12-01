@@ -23,7 +23,7 @@ customer = APIRouter(tags=["Reivews - Customer"])
 
 # CUSTOMER ============================
 # CREATE REVIEW
-@customer.post("/reivews", response_model=ReviewResponse, status_code=status.HTTP_201_CREATED)
+@customer.post("/reviews", response_model=ReviewResponse, status_code=status.HTTP_201_CREATED)
 async def create_review(review_data: ReviewCreate, 
                         db: AsyncSession = Depends(get_db),
                         current_user: User = Depends(require_role("CUSTOMER"))
@@ -129,8 +129,8 @@ async def see_reivew(product_id: int, db: AsyncSession = Depends(get_db),
 
     return reviews
 
-# SEE VIEWS ME
-@customer.get("/me", response_model=list[ReviewResponse])
+# SEE REVIEWS ME
+@customer.get("/reviews/me", response_model=list[ReviewResponse])
 async def see_my_reviews(db: AsyncSession = Depends(get_db),
                          current_user: User = Depends(require_role("CUSTOMER"))
                          ):
@@ -148,8 +148,8 @@ async def see_my_reviews(db: AsyncSession = Depends(get_db),
     return reviews
 
 
-# UPDATE MY VIEW
-@customer.put("/{review_id}", response_model=ReviewResponse)
+# UPDATE MY REVIEW
+@customer.put("/reviews/{review_id}", response_model=ReviewResponse)
 async def update_review(review_id: int, review_data: ReviewUpdate,
                         db: AsyncSession = Depends(get_db),
                         current_user: User = Depends(require_role("CUSTOMER"))
@@ -200,8 +200,8 @@ async def update_review(review_id: int, review_data: ReviewUpdate,
     return review
     
 
-# DELETE MY VIEW
-@customer.delete("/{review_id}", status_code=status.HTTP_200_OK)
+# DELETE MY REVIEW
+@customer.delete("/reviews/{review_id}", status_code=status.HTTP_200_OK)
 async def delete_review(review_id: int, db: AsyncSession = Depends(get_db),
                         current_user: User = Depends(require_role("CUSTOMER"))
                         ):
@@ -228,4 +228,4 @@ async def delete_review(review_id: int, db: AsyncSession = Depends(get_db),
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                             detail="Failed to delete review")
 
-    return {"message" : " Review deleted successfully"}
+    return {"message" : "Review deleted successfully"}
