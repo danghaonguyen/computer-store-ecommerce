@@ -165,7 +165,7 @@ async def test_update_user_roles(client):
                                       "Authorization" : f"Bearer {access_token}"
                                   }, 
                                   json={
-                                      "roles" : ["CUSTOMER"]
+                                      "roles" : ["ADMIN", "CUSTOMER"]
                                   })
 
     assert response.status_code == 200
