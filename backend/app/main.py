@@ -21,7 +21,8 @@ from app.router.admin import (
     orders,
     payments,
     check_reviews,
-    notifications
+    notifications,
+    coupons
 )
 
 from app.router.customer import (
@@ -69,6 +70,9 @@ app.include_router(suppliers.admin)
 app.include_router(orders.admin)
 app.include_router(payments.admin)
 app.include_router(shipments.admin)
+
+# Coupons Management
+app.include_router(coupons.admin)
 
 # Check review for customer
 app.include_router(check_reviews.admin)
