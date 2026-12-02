@@ -20,13 +20,13 @@ async def test_create_warehouse(client):
                                      "Authorization" : f"Bearer {access_token}"
                                  }, 
                                  json={
-                                     "name" : "Kho B",
-                                     "address" : "Quận 2",
-                                     "phone" : "0384641129"
+                                     "name" : "Kho D",
+                                     "address" : "Quận Bình Chánh",
+                                     "phone" : "0385641127"
                                  })
 
     assert response.status_code == 201
-    assert response.json()["name"] == "Kho B"
+    assert response.json()["name"] == "Kho D"
     
 
 
