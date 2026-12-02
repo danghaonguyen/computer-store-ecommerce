@@ -7,7 +7,6 @@ account = {
     "password": "password2503"
 }
 
-
 # TEST CREATE ORDER
 async def test_create_order(client):
 
