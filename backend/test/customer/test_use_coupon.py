@@ -152,24 +152,56 @@ async def test_coupon_usage_limit_exceeded(client):
 
 
 # TEST USER USAGE LIMIT EXCEEDED
-# async def test_user_usage_limit_exceeded(client):
+async def test_user_usage_limit_exceeded(client):
 
-#     login = await client.post(prefix_login, json=account)
+    login = await client.post(prefix_login, json=account)
 
-#     assert login.status_code == 200
+    assert login.status_code == 200
 
-#     access_token = login.json()["access_token"]
+    access_token = login.json()["access_token"]
     
-#     headers = {"Authorization": f"Bearer {access_token}"}
+    headers = {"Authorization": f"Bearer {access_token}"}
 
-#     response = await client.post(
-#         f"{prefix_coupon}/validate",
-#         headers=headers,
-#         json={
-#             "code": "TESTCOUPONS",
-#             "subtotal": "200000"
-#         }
-#     )
+    response = await client.post(
+        f"{prefix_coupon}/validate",
+        headers=headers,
+        json={
+            "code": "TESTCOUPONS",
+            "subtotal": "200000"
+        }
+    )
 
-#     assert response.status_code == 400
-#     assert response.json()["detail"] == "You have exceeded the coupon usage limit"
+    assert response.status_code == 400
+    assert response.json()["detail"] == "You have exceeded the coupon usage limit"
+
+
+
+# TEST FIXED DISCOUNT
+async def test_validate_coupon_fixed_discount(client):
+
+    login = await client.post(prefix_login, json=account)
+
+    assert login.status_code == 200
+
+    access_token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {access_token}"}
+
+    response = await client.post(
+        f"{prefix_coupon}/validate",
+        headers=headers,
+        json={
+            "code": "FIXED001",
+            "subtotal": "200000"
+        }
+    )
+    print(response.json())
+
+    assert response.status_code == 200
+
+    coupon = response.json()
+
+
+    assert coupon["discount_type"] == "FIXED"
+    assert Decimal(coupon["subtotal"]) == Decimal("200000")
+    assert Decimal(coupon["discount_amount"]) == Decimal("200000")
+    assert Decimal(coupon["total_after_discount"]) == Decimal("0")
