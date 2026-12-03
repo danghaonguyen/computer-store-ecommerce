@@ -103,7 +103,7 @@ async def test_update_my_review(client):
     assert reviews_response.status_code == 200
 
     reviews = reviews_response.json()
-    review_id = reviews[1]["id"]
+    review_id = reviews[0]["id"]
 
     response = await client.put(f"/reviews/{review_id}", 
                                 headers={
@@ -137,7 +137,7 @@ async def test_delete_my_review(client):
     assert reviews_response.status_code == 200
 
     reviews = reviews_response.json()
-    review_id = reviews[1]["id"]
+    review_id = reviews[0]["id"]
 
     response = await client.delete(f"/reviews/{review_id}", 
                                    headers={
