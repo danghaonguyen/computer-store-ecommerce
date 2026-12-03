@@ -61,7 +61,7 @@ async def create_notification(notification_data: NotificationCreate,
 
 
 # DELETE NOTIFICATION
-@admin.delete("/{notification_id}", response_model=NotificationResponse, status_code=status.HTTP_200_OK)
+@admin.delete("/{notification_id}", status_code=status.HTTP_200_OK)
 async def delete_notification(notification_id: int, db: AsyncSession = Depends(get_db),
                               current_user: User = Depends(require_role("ADMIN"))
                               ):
