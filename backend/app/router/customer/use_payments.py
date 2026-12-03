@@ -277,5 +277,9 @@ async def check_payment_status(transaction_id: int, db: AsyncSession = Depends(g
 
     await db.commit()
 
+    await db.refresh(payment)
+
+    await db.refresh(payment, attribute_names=["transactions"])
+
     return PaymentDetailResponse.model_validate(payment)
 
