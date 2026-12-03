@@ -20,14 +20,14 @@ async def test_create_coupon(client):
 
     headers = {"Authorization": f"Bearer {access_token}"}
 
-    coupon_code = "TESTCOUPONS-1"
+    coupon_code = "TESTCOUPONS-2"
 
     response = await client.post(
         prefix_coupon,
         headers=headers,
         json={
             "code": coupon_code,
-            "description": "Test coupon 1",
+            "description": "Test coupon 2",
             "discount_type": "PERCENTAGE",
             "discount_value": "10",
             "minimum_order_amount": "100000",
