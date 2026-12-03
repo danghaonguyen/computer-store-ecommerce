@@ -122,7 +122,7 @@ async def test_customer_delete_notification_not_found(client):
     headers = {"Authorization": f"Bearer {token}"}
 
     response = await client.delete(
-        f"{prefix_notification}/999999",
+        f"{prefix_notification}/99999",
         headers=headers
     )
 
