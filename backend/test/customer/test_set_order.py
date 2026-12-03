@@ -20,13 +20,14 @@ async def test_create_order(client):
         prefix_order,
         headers={"Authorization": f"Bearer {access_token}"},
         json={
-            "recipient_name": "Hao Nguyen",
-            "recipient_phone": "0384679159",
+            "recipient_name": "Hao Nguyen 1",
+            "recipient_phone": "4645676876",
             "shipping_province": "Ho Chi Minh",
             "shipping_district": "District 1",
-            "shipping_ward": "Ben Nghe",
+            "shipping_ward": "Ben Thanh",
             "shipping_address": "123 Nguyen Hue",
-            "note": "Test order"
+            "note": "Test order 1",
+            "coupon_code": "TESTCOUPONS-1"
         }
     )
 
