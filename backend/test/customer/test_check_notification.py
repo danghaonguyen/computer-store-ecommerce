@@ -1,6 +1,6 @@
+
 prefix_login = "/auth/login"
 prefix_notification = "/notifications"
-
 account = {
     "email": "iyo_shinohara@gmail.com",
     "password": "password2503"
