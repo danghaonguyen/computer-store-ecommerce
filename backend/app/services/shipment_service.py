@@ -1,4 +1,5 @@
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
 
@@ -51,12 +52,25 @@ async def create_shipment(db: AsyncSession, shipment_data: ShipmentCreate):
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to create shipment")
 
-    return new_shipment
+    query = select(Shipment).options(
+        selectinload(Shipment.order).selectinload(Order.user)
+    ).where(Shipment.id == new_shipment.id)
+
+    result = await db.execute(query)
+
+    shipment = result.scalar_one_or_none()
+
+    return shipment
 
 
 # VIEW ALL SHIPMENT
 async def get_shipments(db: AsyncSession):
-    query = select(Shipment)
+
+    query = select(Shipment).options(
+        
+    selectinload(Shipment.order).selectinload(Order.user)
+    
+    )
 
     result = await db.execute(query)
 
@@ -68,7 +82,11 @@ async def get_shipments(db: AsyncSession):
 # VIEW SHIPMENT BY ID
 async def get_shipment_id(db: AsyncSession, shipmemt_id: int):
 
-    query = select(Shipment).where(Shipment.id == shipmemt_id)
+    query = select(Shipment).options(
+
+        selectinload(Shipment.order).selectinload(Order.user)
+
+    ).where(Shipment.id == shipmemt_id)
 
     result = await db.execute(query)
 
@@ -107,6 +125,14 @@ async def update_shipment_id(db: AsyncSession, shipment_id: int,
         await db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to update info shipment") 
+
+    query = select(Shipment).options(
+        selectinload(Shipment.order).selectinload(Order.user)
+    ).where(Shipment.id == shipment_id)
+
+    result = await db.execute(query)
+
+    shipment = result.scalar_one_or_none()
 
     return shipment
 
