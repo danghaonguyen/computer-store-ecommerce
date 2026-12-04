@@ -16,6 +16,9 @@ import CustomerLayout from './components/layout/CustomerLayout';
 import OrderHistory from './pages/customer/OrderHistory';
 import OrderDetail from './pages/customer/OrderDetail';
 
+import Profile from './pages/customer/Profile';
+import WishList from './pages/customer/WishList';
+
 import './App.css';
 
 function App() {
@@ -33,6 +36,8 @@ function App() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/orders" element={<OrderHistory />} />
           <Route path="/orders/:id" element={<OrderDetail />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/wishlist" element={<WishList />} />
         </Route>
       </Route>
 

@@ -223,6 +223,39 @@
 
 
 
+.product-detail-wishlist {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 50%;
+    background-color: #ffffff;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.product-detail-wishlist:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.product-detail-wishlist.active {
+    border-color: #fecaca;
+    background-color: #fee2e2;
+    color: #ef4444;
+}
+
+.product-detail-wishlist:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+
 @media (max-width: 768px) {
   .product-detail-page {
     padding: 24px 16px;
