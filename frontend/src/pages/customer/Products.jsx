@@ -100,9 +100,9 @@ function Products() {
           </div>
 
           <div className="products-toolbar">
-            <p>Showing 4 products</p>
+            <p>Showing {4} products</p>
 
-            <select>
+            <select className="sort-select">
               <option value="default">Default Sorting</option>
               <option value="price-low">Price: Low to High</option>
               <option value="price-high">Price: High to Low</option>
@@ -122,6 +122,11 @@ function Products() {
                 <img src="/images/products/cpu.png" alt="Intel Core i7" />
               </div>
               <h3>Intel Core i7</h3>
+
+              <p className="product-description">
+                High-performance processor for gaming and multitasking.
+              </p>
+
               <p>$350</p>
 
               <div className="product-stock in-stock">
@@ -129,6 +134,9 @@ function Products() {
               </div>
 
               <button type="button">Add to Cart</button>
+              <button type="button" className="quick-view-button">
+                Quick View
+              </button>
               <div className="product-rating">
                 <span className="rating-stars">★★★★★</span>
                 <span className="rating-score">4.8</span>
@@ -154,7 +162,7 @@ function Products() {
             </div>
           </div>
           <div className="products-pagination">
-            <button type="button" disabled>
+            <button type="button" className="pagination-prev" disabled>
               Previous
             </button>
 
@@ -170,7 +178,7 @@ function Products() {
               3
             </button>
 
-            <button type="button">
+            <button type="button" className="pagination-next">
               Next
             </button>
           </div>
