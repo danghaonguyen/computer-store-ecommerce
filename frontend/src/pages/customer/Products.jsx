@@ -1,9 +1,34 @@
+import { useEffect, useState } from 'react';
 import { Heart } from 'lucide-react';
-import './Products.css';
 import { Link } from 'react-router-dom';
+
+import productService from '../../services/productService';
+import './Products.css';
 
 
 function Products() {
+
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const data = await productService.getProducts();
+        setProducts(data);
+      } catch (err) {
+        setError(
+          err.response?.data?.detail || 'Failed to load products.'
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
   return (
     <div className="products-page">
 
@@ -102,7 +127,7 @@ function Products() {
           </div>
 
           <div className="products-toolbar">
-            <p>Showing {4} products</p>
+            <p>Showing {products.length} products</p>
 
             <select className="sort-select">
               <option value="default">Default Sorting</option>
@@ -113,57 +138,34 @@ function Products() {
           </div>
 
           <div className="products-grid">
-            <div className="product-card">
-              <div className="product-image">
-                <span className="product-badge">Best Seller</span>
+            {isLoading ? (
+              <p>Loading products...</p>
+            ) : error ? (
+              <p>{error}</p>
+            ) : products.length === 0 ? (
+              <p>No products available.</p>
+            ) : (
+              products.map((product) => (
+                <div className="product-card" key={product.id}>
+                  <Link
+                    to={`/products/${product.id}`}
+                    className="product-detail-link"
+                  >
+                    <h3>{product.name}</h3>
+                  </Link>
 
-                <button type="button" className="wishlist-button">
-                  <Heart size={18} />
-                </button>
+                  <p className="product-description">
+                    {product.description || 'No description available.'}
+                  </p>
 
-                <img src="/images/products/cpu.png" alt="Intel Core i7" />
-              </div>
-              <Link to="/products/1" className="product-detail-link">
-                <h3>Intel Core i7</h3>
-              </Link>
+                  <p>${Number(product.base_price).toFixed(2)}</p>
 
-              <p className="product-description">
-                High-performance processor for gaming and multitasking.
-              </p>
-
-              <p>$350</p>
-
-              <div className="product-stock in-stock">
-                In Stock
-              </div>
-
-              <button type="button">Add to Cart</button>
-              <button type="button" className="quick-view-button">
-                Quick View
-              </button>
-              <div className="product-rating">
-                <span className="rating-stars">★★★★★</span>
-                <span className="rating-score">4.8</span>
-              </div>
-            </div>
-
-            <div className="product-card">
-              <img src="/images/products/gpu.png" alt="NVIDIA RTX 4070" />
-              <h3>NVIDIA RTX 4070</h3>
-              <p>$599</p>
-            </div>
-
-            <div className="product-card">
-              <img src="/images/products/ram.png" alt="Corsair Vengeance 16GB" />
-              <h3>Corsair Vengeance 16GB</h3>
-              <p>$80</p>
-            </div>
-
-            <div className="product-card">
-              <img src="/images/products/ssd.png" alt="Samsung 990 PRO 1TB" />
-              <h3>Samsung 990 PRO 1TB</h3>
-              <p>$120</p>
-            </div>
+                  <div className="product-stock in-stock">
+                    In Stock
+                  </div>
+                </div>
+              ))
+            )}
           </div>
           <div className="products-pagination">
             <button type="button" className="pagination-prev" disabled>
