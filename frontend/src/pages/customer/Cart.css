@@ -129,6 +129,30 @@
   font-weight: 700;
 }
 
+
+
+.cart-checkout-button {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2563eb;
+  color: #ffffff;
+  text-align: center;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease;
+}
+
+.cart-checkout-button:hover {
+  background-color: #1d4ed8;
+}
+
+
 /* Responsive */
 @media (max-width: 768px) {
   .cart-page {
