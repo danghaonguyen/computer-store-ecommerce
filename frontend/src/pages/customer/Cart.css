@@ -1,0 +1,35 @@
+.cart-page {
+  padding: 40px 60px;
+}
+
+.cart-page h1 {
+  margin: 0;
+  font-size: 28px;
+  color: #1e293b;
+}
+
+
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 30px;
+  margin-top: 30px;
+}
+
+.cart-items {
+  min-width: 0;
+}
+
+.cart-summary {
+  height: fit-content;
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+.cart-summary h2 {
+  margin: 0 0 20px;
+  font-size: 20px;
+  color: #1e293b;
+}

@@ -4,10 +4,10 @@ import CustomerFooter from './CustomerFooter';
 
 function CustomerLayout() {
   return (
-    <div>
+    <div className="customer-layout">
       <CustomerHeader />
 
-      <main>
+      <main className="customer-main">
         <Outlet />
       </main>
 

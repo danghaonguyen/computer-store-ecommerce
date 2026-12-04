@@ -4,3 +4,13 @@
   min-height: 100vh;
   margin: 0 auto;
 }
+
+.customer-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.customer-main {
+  flex: 1;
+}

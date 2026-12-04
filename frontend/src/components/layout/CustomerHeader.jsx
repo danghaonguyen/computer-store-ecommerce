@@ -32,6 +32,7 @@ function CustomerHeader() {
             type="button"
             className="cart-button"
             aria-label="Shopping cart"
+            onClick={() => navigate('/cart')}
           >
             <ShoppingCart size={20} />
           </button>

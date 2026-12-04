@@ -1,5 +1,7 @@
 import { Heart } from 'lucide-react';
 import './Products.css';
+import { Link } from 'react-router-dom';
+
 
 function Products() {
   return (
@@ -121,7 +123,9 @@ function Products() {
 
                 <img src="/images/products/cpu.png" alt="Intel Core i7" />
               </div>
-              <h3>Intel Core i7</h3>
+              <Link to="/products/1" className="product-detail-link">
+                <h3>Intel Core i7</h3>
+              </Link>
 
               <p className="product-description">
                 High-performance processor for gaming and multitasking.

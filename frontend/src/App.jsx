@@ -7,6 +7,8 @@ import Dashboard from './pages/admin/Dashboard';
 import ProtectedRoute from './routes/ProtectedRoute';
 import CustomerLayout from './components/layout/CustomerLayout';
 import Products from './pages/customer/Products';
+import ProductDetail from './pages/customer/ProductDetail';
+import Cart from './pages/customer/Cart';
 
 function App() {
   return (
@@ -18,6 +20,9 @@ function App() {
         <Route element={<CustomerLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/products" element={<Products />} />
+            <Route path='/products/:id' element={<ProductDetail />} />
+            <Route path="/cart" element={<Cart />} />
+
         </Route>
       </Route>
 
