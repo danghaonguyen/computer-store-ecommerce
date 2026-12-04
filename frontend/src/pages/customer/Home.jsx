@@ -1,4 +1,6 @@
-import './Home.css';
+
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import {
   Cpu,
@@ -7,11 +9,107 @@ import {
   CircuitBoard,
   HardDrive,
   Zap,
+  Package,
 } from 'lucide-react';
 
-function Home() {
+import productService from '../../services/productService';
+import './Home.css';
+
+const MAX_PRODUCTS = 4;
+
+const formatPrice = (price) => {
+  return new Intl.NumberFormat('vi-VN', {
+    style: 'currency',
+    currency: 'VND',
+  }).format(Number(price));
+};
+
+function HomeProductCard({ product }) {
   return (
-    <div>
+    <Link
+      to={`/products/${product.id}`}
+      className="home-product-card"
+    >
+      <div className="home-product-image">
+        <Package size={64} />
+      </div>
+
+      <h3>{product.name}</h3>
+
+      <p>
+        {product.description || 'No description available.'}
+      </p>
+
+      <span>{formatPrice(product.base_price)}</span>
+    </Link>
+  );
+}
+
+function Home() {
+  const [products, setProducts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const data = await productService.getProducts();
+        setProducts(Array.isArray(data) ? data : []);
+      } catch (err) {
+        setError(
+          err.response?.data?.detail || 'Failed to load products.'
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  const featuredProducts = useMemo(() => {
+    return products.slice(0, MAX_PRODUCTS);
+  }, [products]);
+
+  const latestProducts = useMemo(() => {
+    return [...products]
+      .sort((a, b) => {
+        const dateA = new Date(a.created_at).getTime();
+        const dateB = new Date(b.created_at).getTime();
+
+        if (!Number.isNaN(dateA) && !Number.isNaN(dateB)) {
+          return dateB - dateA;
+        }
+
+        return b.id - a.id;
+      })
+      .slice(0, MAX_PRODUCTS);
+  }, [products]);
+
+  const renderProductSection = (items) => {
+    if (isLoading) {
+      return <p className="home-products-message">Loading products...</p>;
+    }
+
+    if (error) {
+      return <p className="home-products-message error">{error}</p>;
+    }
+
+    if (items.length === 0) {
+      return <p className="home-products-message">No products available.</p>;
+    }
+
+    return (
+      <div className="home-product-list">
+        {items.map((product) => (
+          <HomeProductCard key={product.id} product={product} />
+        ))}
+      </div>
+    );
+  };
+
+  return (
+    <div className="home-page">
       <section className="hero">
         <div className="hero-content">
           <p className="subtitle">WELCOME TO HAONGUYEN SHOP</p>
@@ -23,16 +121,13 @@ function Home() {
             and accessories for your perfect setup.
           </p>
 
-          <button type="button">
+          <Link to="/products" className="hero-shop-button">
             Shop Now
-          </button>
+          </Link>
         </div>
 
         <div className="hero-image">
-          <img
-            src="/images/hero-pc.jpg"
-            alt="Gaming PC"
-          />
+          <img src="/images/hero-pc.jpg" alt="Gaming PC" />
         </div>
       </section>
 
@@ -77,69 +172,14 @@ function Home() {
         <h2>Featured Products</h2>
         <p>Discover our handpicked products</p>
 
-        <div className="product-list">
-          <div className="product-card">
-            <img src="/images/products/cpu.png" alt="CPU" />
-            <h3>Intel Core i7</h3>
-            <p>High-performance processor</p>
-            <span>8,500,000 VND</span>
-          </div>
-
-          <div className="product-card">
-            <img src="/images/products/gpu.png" alt="GPU" />
-            <h3>RTX 4070</h3>
-            <p>Powerful gaming graphics card</p>
-            <span>15,000,000 VND</span>
-          </div>
-
-          <div className="product-card">
-            <img src="/images/products/ram.png" alt="RAM" />
-            <h3>Corsair Vengeance 16GB</h3>
-            <p>High-speed DDR5 memory</p>
-            <span>2,500,000 VND</span>
-          </div>
-
-          <div className="product-card">
-            <img src="/images/products/ssd.png" alt="SSD" />
-            <h3>Samsung 990 PRO 1TB</h3>
-            <p>High-speed NVMe SSD</p>
-            <span>3,200,000 VND</span>
-          </div>
-        </div>
+        {renderProductSection(featuredProducts)}
       </section>
+
       <section className="latest-products">
         <h2>Latest Products</h2>
         <p>Check out our newest arrivals</p>
 
-        <div className="latest-product-list">
-          <div className="product-card">
-            <img src="/images/products/keyboard.png" alt="Keyboard" />
-            <h3>Logitech G Pro Keyboard</h3>
-            <p>Mechanical Gaming Keyboard</p>
-            <span>2,800,000 VND</span>
-          </div>
-
-          <div className="product-card">
-            <img src="/images/products/mouse.png" alt="Mouse" />
-            <h3>Logitech G502 HERO</h3>
-            <p>High-performance Gaming Mouse</p>
-            <span>1,200,000 VND</span>
-          </div>
-
-          <div className="product-card">
-            <img src="/images/products/monitor.png" alt="Monitor" />
-            <h3>ASUS TUF Gaming 27"</h3>
-            <p>144Hz Gaming Monitor</p>
-            <span>5,500,000 VND</span>
-          </div>
-
-          <div className="product-card">
-            <img src="/images/products/headset.png" alt="Headset" />
-            <h3>HyperX Cloud II</h3>
-            <p>Gaming Headset</p>
-            <span>1,900,000 VND</span>
-          </div>
-        </div>
+        {renderProductSection(latestProducts)}
       </section>
 
       <section className="cta-banner">
@@ -149,9 +189,9 @@ function Home() {
           Find everything you need to create your perfect setup.
         </p>
 
-        <button type="button">
+        <Link to="/products" className="cta-shop-button">
           Explore Products
-        </button>
+        </Link>
       </section>
     </div>
   );
