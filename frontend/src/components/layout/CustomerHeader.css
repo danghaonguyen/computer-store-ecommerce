@@ -1,0 +1,114 @@
+.customer-header {
+    width: 100%;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 60px;
+    gap: 30px;
+}
+
+.header-brand {
+    color: #1e293b;
+}
+
+.header-brand h2 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.header-nav a {
+    color: #475569;
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.header-nav a:hover {
+    color: #2563eb;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.cart-button {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+.cart-button:hover {
+    background-color: #e2e8f0;
+}
+
+.admin-button {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.admin-button:hover {
+    background-color: #1d4ed8;
+}
+
+.logout-button {
+    background-color: #ef4444;
+    color: #ffffff;
+}
+
+.logout-button:hover {
+    background-color: #dc2626;
+}
+
+
+
+/* ======================== */
+
+@media (max-width: 768px) {
+    .header-container {
+        padding: 16px 24px;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .header-brand h2 {
+        font-size: 20px;
+    }
+
+    .header-nav {
+        gap: 16px;
+    }
+
+    .header-actions {
+        gap: 8px;
+    }
+
+    .header-actions {
+        margin-left: auto;
+    }
+}
