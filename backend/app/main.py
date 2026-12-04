@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.database.database import get_db
 from app.router import auth, zalo_callback
@@ -106,6 +107,18 @@ app.include_router(check_notification.customer)
 
 # ZALOPAY CALLBACK
 app.include_router(zalo_callback.callback_router)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 # Test Database
