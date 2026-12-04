@@ -25,6 +25,7 @@ function CustomerHeader() {
         <nav className="header-nav">
           <Link to="/">Home</Link>
           <Link to="/products">Products</Link>
+          <Link to="/orders">My Orders</Link>
         </nav>
 
         <div className="header-actions">
