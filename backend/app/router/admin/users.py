@@ -54,7 +54,7 @@ async def update_user(user_id: int, user_data: UserUpdate,
                       current_user: User = Depends(require_role("ADMIN"))
                       ):
 
-    query = select(User).where(User.id == user_id)
+    query = select(User).options(selectinload(User.roles)).where(User.id == user_id)
 
     data = await db.execute(query)
 
@@ -88,7 +88,7 @@ async def update_user_status(user_id: int, user_data: UserStatusUpdate,
                              current_user: User = Depends(require_role("ADMIN"))
                              ):
 
-    query = select(User).where(User.id == user_id)
+    query = select(User).options(selectinload(User.roles)).where(User.id == user_id)
 
     data = await db.execute(query)
 
