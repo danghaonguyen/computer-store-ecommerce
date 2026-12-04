@@ -102,10 +102,16 @@ async def update_order_status(order_id: int, order_data: OrderStatusUpdate,
         await db.commit()
         await db.refresh(order)
 
+    except HTTPException:
+        await db.rollback()
+        raise
+
     except Exception:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                                                    detail="Failed to update status order")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to update status order"
+        )
 
     return order
 
