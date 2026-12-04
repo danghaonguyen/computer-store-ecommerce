@@ -13,6 +13,9 @@ import Dashboard from './pages/admin/Dashboard';
 import ProtectedRoute from './routes/ProtectedRoute';
 import CustomerLayout from './components/layout/CustomerLayout';
 
+import OrderHistory from './pages/customer/OrderHistory';
+import OrderDetail from './pages/customer/OrderDetail';
+
 import './App.css';
 
 function App() {
@@ -28,6 +31,8 @@ function App() {
           <Route path="/products/:id" element={<ProductDetail />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
+          <Route path="/orders" element={<OrderHistory />} />
+          <Route path="/orders/:id" element={<OrderDetail />} />
         </Route>
       </Route>
 
