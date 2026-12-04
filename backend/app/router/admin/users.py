@@ -17,7 +17,7 @@ async def get_user(db: AsyncSession = Depends(get_db),
                    current_user: User = Depends(require_role("ADMIN"))
                    ):
 
-    query = select(User)
+    query = select(User).options(selectinload(User.roles))
 
     data = await db.execute(query)
 
@@ -31,7 +31,11 @@ async def get_user_id(user_id: int, db: AsyncSession = Depends(get_db),
                       current_user: User = Depends(require_role("ADMIN"))
                       ):
 
-    query = select(User).where(User.id == user_id)
+    query = select(User).options(
+
+        selectinload(User.roles)
+
+    ).where(User.id == user_id)
 
     data = await db.execute(query)
 
