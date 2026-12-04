@@ -6,6 +6,7 @@ import Home from './pages/customer/Home';
 import Dashboard from './pages/admin/Dashboard';
 import ProtectedRoute from './routes/ProtectedRoute';
 import CustomerLayout from './components/layout/CustomerLayout';
+import Products from './pages/customer/Products';
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
       <Route element={<ProtectedRoute allowedRoles={['CUSTOMER']} />}>
         <Route element={<CustomerLayout />}>
             <Route path="/" element={<Home />} />
+            <Route path="/products" element={<Products />} />
         </Route>
       </Route>
 
