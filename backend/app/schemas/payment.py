@@ -1,8 +1,37 @@
 
 from datetime import datetime
 from decimal import Decimal
-
 from pydantic import BaseModel, Field
+
+
+class PaymentUserInfo(BaseModel):
+    id: int
+    username: str
+    full_name: str
+    email: str
+    phone: str | None
+
+    model_config = {"from_attributes": True}
+
+
+class PaymentOrderInfo(BaseModel):
+    id: int
+    order_number: str
+    status: str
+
+    # Người nhận hàng
+    recipient_name: str
+    recipient_phone: str
+
+    shipping_province: str | None = None
+    shipping_district: str | None = None
+    shipping_ward: str | None = None
+    shipping_address: str | None = None
+
+    # Người đặt hàng
+    user: PaymentUserInfo
+
+    model_config = {"from_attributes": True}
 
 
 class PaymentTransactionResponse(BaseModel):
@@ -16,10 +45,11 @@ class PaymentTransactionResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-# OUTPUT RESPONSE
 class PaymentResponse(BaseModel):
     id: int
     order_id: int
+    order: PaymentOrderInfo
+
     payment_method: str
     payment_status: str
     amount: Decimal
@@ -29,9 +59,8 @@ class PaymentResponse(BaseModel):
 
     model_config = {"from_attributes": True}
 
-# OUTPUT DETAIL PAYMENT RESPONSE
-class PaymentDetailResponse(PaymentResponse):
 
+class PaymentDetailResponse(PaymentResponse):
     transactions: list[PaymentTransactionResponse] = Field(default_factory=list)
 
 

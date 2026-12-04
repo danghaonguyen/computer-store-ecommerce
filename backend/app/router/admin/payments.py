@@ -8,6 +8,7 @@ from app.core.security import require_role
 
 from app.model_database.users.user import User
 from app.model_database.payments.payment import Payment
+from app.model_database.orders.order import Order
 
 from app.schemas.payment import (
     PaymentDetailResponse,
@@ -24,7 +25,11 @@ async def get_payments(payment_status: str | None = None,
                        current_user: User = Depends(require_role("ADMIN"))
                        ):
     
-    query = select(Payment).order_by(desc(Payment.created_at))
+    query = (select(Payment).options(
+
+            selectinload(Payment.order).selectinload(Order.user)
+            
+            ).order_by(desc(Payment.created_at)))
 
     if payment_status:
         query = query.where(
@@ -43,11 +48,12 @@ async def get_payment_detail(payment_id: int, db: AsyncSession = Depends(get_db)
                              current_user: User = Depends(require_role("ADMIN"))
                              ):
     
-    query = (
-        select(Payment)
-        .options(selectinload(Payment.transactions))
-        .where(Payment.id == payment_id)
-    )
+    query = (select(Payment).options(
+
+            selectinload(Payment.order).selectinload(Order.user),
+            selectinload(Payment.transactions)
+
+        ).where(Payment.id == payment_id))
 
     result = await db.execute(query)
     payment = result.scalar_one_or_none()
