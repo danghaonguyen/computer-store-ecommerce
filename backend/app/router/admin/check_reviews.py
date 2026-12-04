@@ -23,6 +23,9 @@ async def get_all_reviews(db: AsyncSession = Depends(get_db),
 
     query = select(Review).options(
 
+        selectinload(Review.user),
+        selectinload(Review.product),
+        selectinload(Review.order),
         selectinload(Review.images)
 
     ).order_by(Review.created_at.desc())
@@ -41,6 +44,9 @@ async def get_review_detail(review_id: int, db: AsyncSession = Depends(get_db),
 
     query = select(Review).options(
 
+        selectinload(Review.user),
+        selectinload(Review.product),
+        selectinload(Review.order),
         selectinload(Review.images)
 
     ).where(Review.id == review_id)
