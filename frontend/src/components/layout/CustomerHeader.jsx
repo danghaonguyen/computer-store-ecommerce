@@ -23,6 +23,7 @@ function CustomerHeader() {
 
         <nav>
           <Link to="/">Home</Link>
+          <Link to="/products">Products</Link>
         </nav>
 
         <div>
