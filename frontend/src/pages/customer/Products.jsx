@@ -1,16 +1,28 @@
-import { useEffect, useState } from 'react';
-import { Heart } from 'lucide-react';
+
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import productService from '../../services/productService';
 import './Products.css';
 
+const ITEMS_PER_PAGE = 6;
+
+const PRICE_RANGES = [
+  { value: 'under-100', label: 'Under $100' },
+  { value: '100-500', label: '$100 - $500' },
+  { value: '500-1000', label: '$500 - $1,000' },
+  { value: 'above-1000', label: 'Above $1,000' },
+];
 
 function Products() {
-
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedPriceRanges, setSelectedPriceRanges] = useState([]);
+  const [sortBy, setSortBy] = useState('default');
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -29,11 +41,105 @@ function Products() {
     fetchProducts();
   }, []);
 
+  const handlePriceRangeChange = (range) => {
+    setSelectedPriceRanges((prev) =>
+      prev.includes(range)
+        ? prev.filter((item) => item !== range)
+        : [...prev, range]
+    );
+    setCurrentPage(1);
+  };
+
+  const handleClearFilters = () => {
+    setSearchTerm('');
+    setSelectedPriceRanges([]);
+    setSortBy('default');
+    setCurrentPage(1);
+  };
+
+  const filteredProducts = useMemo(() => {
+    let result = [...products];
+
+    // Search by product name
+    const keyword = searchTerm.trim().toLowerCase();
+
+    if (keyword) {
+      result = result.filter((product) =>
+        product.name.toLowerCase().includes(keyword)
+      );
+    }
+
+    // Filter by price range
+    if (selectedPriceRanges.length > 0) {
+      result = result.filter((product) => {
+        const price = Number(product.base_price);
+
+        return selectedPriceRanges.some((range) => {
+          switch (range) {
+            case 'under-100':
+              return price < 100;
+
+            case '100-500':
+              return price >= 100 && price <= 500;
+
+            case '500-1000':
+              return price > 500 && price <= 1000;
+
+            case 'above-1000':
+              return price > 1000;
+
+            default:
+              return false;
+          }
+        });
+      });
+    }
+
+    // Sort products
+    switch (sortBy) {
+      case 'price-low':
+        result.sort(
+          (a, b) => Number(a.base_price) - Number(b.base_price)
+        );
+        break;
+
+      case 'price-high':
+        result.sort(
+          (a, b) => Number(b.base_price) - Number(a.base_price)
+        );
+        break;
+
+      case 'name':
+        result.sort((a, b) => a.name.localeCompare(b.name));
+        break;
+
+      default:
+        break;
+    }
+
+    return result;
+  }, [products, searchTerm, selectedPriceRanges, sortBy]);
+
+  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
+
+  const paginatedProducts = filteredProducts.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
+  const activeFilters = [
+    ...(searchTerm.trim()
+      ? [`Search: "${searchTerm.trim()}"`]
+      : []),
+    ...PRICE_RANGES
+      .filter((range) => selectedPriceRanges.includes(range.value))
+      .map((range) => range.label),
+  ];
+
   return (
     <div className="products-page">
-
       <div className="breadcrumb">
-        <span>Home</span>
+        <Link to="/">Home</Link>
         <span>/</span>
         <span>Products</span>
       </div>
@@ -43,7 +149,12 @@ function Products() {
       <div className="products-layout">
         <aside className="products-filter">
           <h2>Filters</h2>
-          <button type="button" className="clear-filters">
+
+          <button
+            type="button"
+            className="clear-filters"
+            onClick={handleClearFilters}
+          >
             Clear Filters
           </button>
 
@@ -54,82 +165,64 @@ function Products() {
             <input
               type="text"
               placeholder="Search products..."
+              value={searchTerm}
+              onChange={(event) => {
+                setSearchTerm(event.target.value);
+                setCurrentPage(1);
+              }}
             />
           </div>
 
-          {/* Category */}
-          <div className="filter-group">
-            <h3>Category</h3>
-
-            <label>
-              <input type="checkbox" />
-              CPU
-            </label>
-
-            <label>
-              <input type="checkbox" />
-              GPU
-            </label>
-
-            <label>
-              <input type="checkbox" />
-              RAM
-            </label>
-
-            <label>
-              <input type="checkbox" />
-              Motherboard
-            </label>
-
-            <label>
-              <input type="checkbox" />
-              Storage
-            </label>
-
-            <label>
-              <input type="checkbox" />
-              Power Supply
-            </label>
-          </div>
+          {/* Price Range */}
           <div className="filter-group">
             <h3>Price Range</h3>
 
-            <label>
-              <input type="checkbox" />
-              Under $100
-            </label>
-
-            <label>
-              <input type="checkbox" />
-              $100 - $500
-            </label>
-
-            <label>
-              <input type="checkbox" />
-              $500 - $1,000
-            </label>
-
-            <label>
-              <input type="checkbox" />
-              Above $1,000
-            </label>
+            {PRICE_RANGES.map((range) => (
+              <label key={range.value}>
+                <input
+                  type="checkbox"
+                  checked={selectedPriceRanges.includes(range.value)}
+                  onChange={() => handlePriceRangeChange(range.value)}
+                />
+                {range.label}
+              </label>
+            ))}
           </div>
         </aside>
-
 
         <main className="products-content">
           <h2>All Products</h2>
           <p>Browse our computer components and accessories.</p>
 
+          {/* Active Filters */}
           <div className="active-filters">
             <span>Active Filters:</span>
-            <span className="active-filter-tag">None</span>
+
+            {activeFilters.length > 0 ? (
+              activeFilters.map((filter) => (
+                <span className="active-filter-tag" key={filter}>
+                  {filter}
+                </span>
+              ))
+            ) : (
+              <span className="active-filter-tag">None</span>
+            )}
           </div>
 
+          {/* Toolbar */}
           <div className="products-toolbar">
-            <p>Showing {products.length} products</p>
+            <p>
+              Showing {filteredProducts.length} products
+            </p>
 
-            <select className="sort-select">
+            <select
+              className="sort-select"
+              value={sortBy}
+              onChange={(event) => {
+                setSortBy(event.target.value);
+                setCurrentPage(1);
+              }}
+            >
               <option value="default">Default Sorting</option>
               <option value="price-low">Price: Low to High</option>
               <option value="price-high">Price: High to Low</option>
@@ -137,15 +230,18 @@ function Products() {
             </select>
           </div>
 
+          {/* Product Grid */}
           <div className="products-grid">
             {isLoading ? (
               <p>Loading products...</p>
             ) : error ? (
               <p>{error}</p>
-            ) : products.length === 0 ? (
-              <p>No products available.</p>
+            ) : paginatedProducts.length === 0 ? (
+              <p className="products-empty">
+                No products found.
+              </p>
             ) : (
-              products.map((product) => (
+              paginatedProducts.map((product) => (
                 <div className="product-card" key={product.id}>
                   <Link
                     to={`/products/${product.id}`}
@@ -158,7 +254,9 @@ function Products() {
                     {product.description || 'No description available.'}
                   </p>
 
-                  <p>${Number(product.base_price).toFixed(2)}</p>
+                  <p>
+                    ${Number(product.base_price).toFixed(2)}
+                  </p>
 
                   <div className="product-stock in-stock">
                     In Stock
@@ -167,30 +265,50 @@ function Products() {
               ))
             )}
           </div>
-          <div className="products-pagination">
-            <button type="button" className="pagination-prev" disabled>
-              Previous
-            </button>
 
-            <button type="button" className="active">
-              1
-            </button>
+          {/* Pagination */}
+          {!isLoading && !error && totalPages > 1 && (
+            <div className="products-pagination">
+              <button
+                type="button"
+                className="pagination-prev"
+                disabled={currentPage === 1}
+                onClick={() =>
+                  setCurrentPage((prev) => Math.max(1, prev - 1))
+                }
+              >
+                Previous
+              </button>
 
-            <button type="button">
-              2
-            </button>
+              {Array.from(
+                { length: totalPages },
+                (_, index) => index + 1
+              ).map((page) => (
+                <button
+                  type="button"
+                  key={page}
+                  className={currentPage === page ? 'active' : ''}
+                  onClick={() => setCurrentPage(page)}
+                >
+                  {page}
+                </button>
+              ))}
 
-            <button type="button">
-              3
-            </button>
-
-            <button type="button" className="pagination-next">
-              Next
-            </button>
-          </div>
+              <button
+                type="button"
+                className="pagination-next"
+                disabled={currentPage === totalPages}
+                onClick={() =>
+                  setCurrentPage((prev) =>
+                    Math.min(totalPages, prev + 1)
+                  )
+                }
+              >
+                Next
+              </button>
+            </div>
+          )}
         </main>
-
-
       </div>
     </div>
   );
