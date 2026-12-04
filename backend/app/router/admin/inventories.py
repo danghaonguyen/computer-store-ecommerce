@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.core.security import require_role
 from app.database.database import get_db
@@ -61,10 +62,19 @@ async def create_inventory(inventory_data: InventoryCreate,
     try:
         db.add(new_inventory)
         await db.commit()
-        await db.refresh(new_inventory)
+
+        query = select(Inventory).options(
+            
+            selectinload(Inventory.warehouse), 
+            selectinload(Inventory.product_variant).selectinload(ProductVariant.product)
+            
+            ).where(Inventory.id == new_inventory.id)
+
+        result = await db.execute(query)
+        new_inventory = result.scalar_one()
 
     except Exception:
-        await db.rollback()
+        await db.rollback() 
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to create inventory")
 
@@ -77,7 +87,12 @@ async def get_inventory(db: AsyncSession = Depends(get_db),
                           current_user: User = Depends(require_role("ADMIN"))
                           ):
 
-    query = select(Inventory)
+    query = select(Inventory).options( 
+
+        selectinload(Inventory.warehouse),
+        selectinload(Inventory.product_variant).selectinload(ProductVariant.product)
+        
+        )
 
     result = await db.execute(query)
 
@@ -92,7 +107,13 @@ async def get_inventory_id(inventory_id: int, db: AsyncSession = Depends(get_db)
                            current_user: User = Depends(require_role("ADMIN"))
                            ):
 
-    query = select(Inventory).where(Inventory.id == inventory_id)
+    query = select(Inventory).options(
+        
+        selectinload(Inventory.warehouse),
+        selectinload(Inventory.product_variant).
+        selectinload(ProductVariant.product)
+        
+        ).where(Inventory.id == inventory_id)
 
     result = await db.execute(query)
 
