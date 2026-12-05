@@ -94,7 +94,21 @@ async def create_review(
     try:
         db.add(new_review)
         await db.commit()
-        await db.refresh(new_review, attribute_names=["images"])
+
+        query = (
+            select(Review)
+            .options(
+                selectinload(Review.user),
+                selectinload(Review.product),
+                selectinload(Review.order),
+                selectinload(Review.images),
+            )
+            .where(Review.id == new_review.id)
+            .execution_options(populate_existing=True)
+        )
+
+        result = await db.execute(query)
+        return result.scalar_one()
 
     except Exception:
         await db.rollback()
@@ -103,8 +117,6 @@ async def create_review(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to created review",
         )
-
-    return new_review
 
 
 # SEE REVIEWS PRODUCT
