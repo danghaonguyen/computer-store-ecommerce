@@ -36,7 +36,7 @@ from app.router.customer import (
     use_coupons,
     use_payments,
     reviews,
-    check_notification
+    check_notification,
 )
 
 

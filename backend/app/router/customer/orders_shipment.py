@@ -13,7 +13,7 @@ customer = APIRouter(prefix="/orders-shipment", tags=["Orders Shipment - Custome
 
 
 # VIEW ALL ORDER SHIPMENT
-@customer.get("/{order_id}/shipment", response_model=ShipmentResponse)
+@customer.get("/{order_id}/shipment", response_model=ShipmentResponse | None)
 async def get_order_shipment_api(order_id: int, db: AsyncSession = Depends(get_db),
                                  current_user: User = Depends(require_role("CUSTOMER"))
                                  ):

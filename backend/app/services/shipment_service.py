@@ -156,15 +156,15 @@ async def view_order_shipment(db: AsyncSession, order_id: int,
                             detail="Order not found")
 
     # Check shipment
-    query = select(Shipment).where(Shipment.order_id == order.id)
+    query = select(Shipment).options(
+        selectinload(Shipment.order).selectinload(Order.user)).where(Shipment.order_id == order.id)
 
     result = await db.execute(query)
 
     shipment = result.scalar_one_or_none()
 
     if shipment is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                            detail="Shipment not found")
+        return None
 
     return shipment
 
@@ -174,8 +174,9 @@ async def view_shipment_id(db: AsyncSession, shipment_id: int,
                           user_id: int):
 
 
-    query = select(Shipment).join(Order, Shipment.order_id == Order.id).where(
-        Shipment.id == shipment_id, Order.user_id == user_id)
+    query = select(Shipment).options(
+        selectinload(Shipment.order).selectinload(Order.user)
+        ).join(Order, Shipment.order_id == Order.id).where(Shipment.id == shipment_id, Order.user_id == user_id)
 
     result = await db.execute(query)
 
