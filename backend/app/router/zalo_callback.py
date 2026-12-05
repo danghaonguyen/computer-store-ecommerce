@@ -12,7 +12,7 @@ from app.database.database import get_db
 
 from app.model_database.payments.payment_transaction import PaymentTransaction
 from app.schemas.payment import ZaloPayCallbackRequest
-
+from app.model_database.orders.order import Order
 from app.services.zalopay_service import ZaloPayService
 
 callback_router = APIRouter(prefix="/payments", tags=["Payment Callback"])
@@ -128,15 +128,19 @@ async def zalopay_callback(callback_data: ZaloPayCallbackRequest,
     # Update payment and transaction
     transaction.transaction_status = "SUCCESS"
     payment.payment_status = "SUCCESS"
-    payment.paid_at = datetime.now(
-        ZoneInfo("Asia/Ho_Chi_Minh")
-    )
+    payment.paid_at = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
 
-    transaction.gateway_response = json.dumps(
-        callback_data,
-        ensure_ascii=False
-    )
+    # Update order status
+    query = select(Order).where(
+        Order.id == payment.order_id
+    ).with_for_update()
 
+    result = await db.execute(query)
+    order = result.scalar_one()
+
+    order.status = "PROCESSING"
+
+    transaction.gateway_response = json.dumps(callback_data, ensure_ascii=False)
     await db.commit()
 
     return {

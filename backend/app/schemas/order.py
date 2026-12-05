@@ -63,10 +63,19 @@ class OrderItemResponse(BaseModel):
 
     model_config = {"from_attributes" : True}
 
+# OUTPUT ORDER PAYMENT
+class OrderPaymentResponse(BaseModel):
+
+    payment_status: str
+    payment_method: str
+
+    model_config = {"from_attributes": True}
+
 # OUTPUT ORDER DETAIL
 class OrderDetailResponse(OrderResponse):
 
     items: list[OrderItemResponse]
+    payment: OrderPaymentResponse | None = None
 
 
 # UPDATE ORDER STATUS FOR ADMIN

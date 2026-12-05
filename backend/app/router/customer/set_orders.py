@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from sqlalchemy import func
 from app.model_database.promotions.coupon import Coupon
 from app.model_database.promotions.coupon_usage import CouponUsage
+from app.model_database.payments.payment import Payment
 from decimal import Decimal
 from uuid import uuid4
 
@@ -257,11 +258,12 @@ async def create_order(order_data: OrderCreate, db: AsyncSession = Depends(get_d
         await db.commit()
         await db.refresh(new_order)
 
-        order_query = select(Order).options(
-
-            selectinload(Order.items)
-
-        ).where(Order.id == new_order.id)
+        order_query = select(Order).options( 
+            
+            selectinload(Order.items), 
+            selectinload(Order.payment)
+            
+            ).where(Order.id == new_order.id)
 
         result = await db.execute(order_query)
         order_result = result.scalar_one()
@@ -281,9 +283,8 @@ async def get_order(db: AsyncSession = Depends(get_db),
                     ):
 
     query = select(Order).options(
-
-        selectinload(Order.items)
-
+        selectinload(Order.items),
+        selectinload(Order.payment)
     ).where(Order.user_id == current_user.id)
 
     result = await db.execute(query)
@@ -296,22 +297,24 @@ async def get_order(db: AsyncSession = Depends(get_db),
 # GET ORDER ID
 @customer.get("/{order_id}", response_model=OrderDetailResponse)
 async def get_order_id(order_id: int, db: AsyncSession = Depends(get_db),
-                       current_user: User = Depends(require_role("CUSTOMER"))
-                       ):
-
+                       current_user: User = Depends(require_role("CUSTOMER"))):
+    
     query = select(Order).options(
-
-        selectinload(Order.items)
-
-    ).where(Order.id == order_id, Order.user_id == current_user.id)
+        selectinload(Order.items),
+        selectinload(Order.payment)
+    ).where(
+        Order.id == order_id,
+        Order.user_id == current_user.id
+    )
 
     result = await db.execute(query)
-
     order = result.scalar_one_or_none()
 
     if order is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                            detail="Order not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Order not found"
+        )
 
     return order
 

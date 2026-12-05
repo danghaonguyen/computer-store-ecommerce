@@ -70,7 +70,7 @@ class PaymentCheckoutResponse(BaseModel):
     transaction_code: str
     payment_status: str
     amount: Decimal
-    qr_code: str
+    payment_url: str
 
 
 class ZaloPayCallbackRequest(BaseModel):

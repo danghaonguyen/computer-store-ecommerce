@@ -5,9 +5,8 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 import httpx
-
-from fastapi import APIRouter, Depends, HTTPException, status, Body
-from sqlalchemy import select, desc
+from fastapi import APIRouter, Depends, HTTPException, status, Body, Response
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -24,7 +23,7 @@ from app.schemas.payment import (
     PaymentDetailResponse,
 )
 
-from app.services.zalopay_service import ZaloPayService
+from app.services.momo_service import MoMoService
 
 
 customer = APIRouter(prefix="/payments", tags=["Payments - Customer"])
@@ -72,16 +71,16 @@ async def create_payment(order_id: int, db: AsyncSession = Depends(get_db),
 
 
         payment.payment_status = "PENDING"
+        payment.payment_method = "MOMO"
 
     else:
 
         payment = Payment(
 
-            order_id=order.id,
-            payment_method="ZALOPAY",
-            payment_status="PENDING",
-            amount=order.total_amount
-
+        order_id=order.id,
+        payment_method="MOMO",
+        payment_status="PENDING",
+        amount=order.total_amount
         )
 
         db.add(payment)
@@ -90,7 +89,7 @@ async def create_payment(order_id: int, db: AsyncSession = Depends(get_db),
 
     amount = int(order.total_amount)
 
-    if Decimal(amount) != order.total_amount or amount <= 0:
+    if Decimal(amount) != order.total_amount or not 1000 <= amount <= 10_000_000:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
                             detail="Invalid order amount")
 
@@ -118,47 +117,38 @@ async def create_payment(order_id: int, db: AsyncSession = Depends(get_db),
     payment_id = payment.id
     transaction_id = transaction.id
 
-    # Save payment before calling Zalopay
+    # Save payment before calling MoMo
     await db.commit()
 
-    # Prepare Zalopay items
-    items = [
-        {
-            "itemid": str(item.product_variant_id),
-            "itename": f"{item.product_name} - {item.variant_name}",
-            "itemprice": int(item.unit_price),
-            "itemquantity": item.quantity
-        }
-        for item in order.items
-    ]
-
-    # Create Zalopay order
-    zalopay = ZaloPayService()
+    # Create MoMo order
+    momo = MoMoService()
 
     try:
 
-        response = await zalopay.create_order(
+        response = await momo.create_order(
             amount=amount,
-            app_user=str(current_user.id),
-            app_trans_id=app_trans_id,
-            description=f"Payment for {order.order_number}",
-            items=items
-
+            order_id=app_trans_id,
+            order_info=f"Payment for {order.order_number}",
+            email=current_user.email
         )
 
-    except Exception:
+    except Exception as e:
 
-        # Keep PENDING because the payment result is unkown
+        print("MoMo create order error:", str(e))
+
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Cannot connect to ZaloPay, Payment status is pending"
+            detail="Cannot connect to MoMo, Payment status is pending"
         )
 
-    # Check Zalopay response
-    if response.get("returncode") != 1:
+    # Check MoMo response
+    if response.get("resultCode") != 0:
 
         transaction.transaction_status = "FAILED"
-        transaction.gateway_response = json.dumps(response, ensure_ascii=False)
+        transaction.gateway_response = json.dumps(
+            response,
+            ensure_ascii=False
+        )
 
         payment.payment_status = "FAILED"
 
@@ -167,20 +157,25 @@ async def create_payment(order_id: int, db: AsyncSession = Depends(get_db),
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=response.get(
-
-                "returnmessage",
-                "Zalopay order creation failed"
+                "message",
+                "MoMo order creation failed"
             )
         )
 
-    if not response.get("orderurl"):
+    if not response.get("payUrl"):
+
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="ZaloPay did not return payment URL")
+            detail="MoMo did not return payment URL"
+        )
 
     # Save gateway response
-    transaction.gateway_response = json.dumps(response, ensure_ascii=False)
-    print("Zalopay response:", response)
+    transaction.gateway_response = json.dumps(
+        response,
+        ensure_ascii=False
+    )
+
+    print("MoMo response:", response)
 
     await db.commit()
 
@@ -190,9 +185,9 @@ async def create_payment(order_id: int, db: AsyncSession = Depends(get_db),
         transaction_code=app_trans_id,
         payment_status="PENDING",
         amount=order.total_amount,
-        qr_code=response["qrcode"]
+        payment_url=response["payUrl"]
     )
-
+  
 
 # CHECK PAYMENT STATUS
 @customer.get("/transactions/{transaction_id}/status", response_model=PaymentDetailResponse)
@@ -202,14 +197,14 @@ async def check_payment_status(transaction_id: int, db: AsyncSession = Depends(g
 
     # Find transaction belonging to current customer
     query = select(PaymentTransaction).options(
-       
         selectinload(PaymentTransaction.payment)
-        .selectinload(Payment.transactions)).join(Payment).join(Order).where(
-
-            PaymentTransaction.id == transaction_id,
-            Order.user_id == current_user.id
-
-        ).with_for_update()
+        .selectinload(Payment.transactions),
+        selectinload(PaymentTransaction.payment)
+        .selectinload(Payment.order)
+    ).join(Payment).join(Order).where(
+        PaymentTransaction.id == transaction_id,
+        Order.user_id == current_user.id
+    ).with_for_update()
 
     result = await db.execute(query)
     transaction = result.scalar_one_or_none()
@@ -226,49 +221,53 @@ async def check_payment_status(transaction_id: int, db: AsyncSession = Depends(g
     if transaction.transaction_status in ["SUCCESS", "FAILED"]:
         return PaymentDetailResponse.model_validate(payment)
 
-    # Query ZaloPay
-    zalopay = ZaloPayService()
+    # Query MoMo
+    momo = MoMoService()
 
     try:
-        response = await zalopay.get_payment_status(
-            app_trans_id=transaction.transaction_code
+        response = await momo.get_payment_status(
+            order_id=transaction.transaction_code
         )
 
-        print("ZaloPay payment status:", response)
+        print("MoMo payment status:", response)
 
-    except httpx.HTTPError:
+    except httpx.HTTPError as e:
+        print("MoMo query error:", str(e))
+
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Cannot connect to ZaloPay"
+            detail="Cannot connect to MoMo"
         )
 
-    return_code = response.get("returncode")
+    result_code = response.get("resultCode")
 
     # Payment successful
-    if return_code == 1:
+    if result_code == 0:
 
         transaction.transaction_status = "SUCCESS"
         payment.payment_status = "SUCCESS"
-        payment.paid_at = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
+        payment.paid_at = datetime.now(
+            ZoneInfo("Asia/Ho_Chi_Minh")
+        )
+
+        query = select(Order).where(
+            Order.id == payment.order_id
+        ).with_for_update()
+
+        result = await db.execute(query)
+        order = result.scalar_one()
+
+        order.status = "PROCESSING"
+
+    # Payment is still processing
+    elif result_code in (7000, 7002, 9000):
+        pass
 
     # Payment failed
-    elif return_code == 2:
+    else:
 
         transaction.transaction_status = "FAILED"
         payment.payment_status = "FAILED"
-
-    # Payment is processing
-    elif return_code in (3, -49):
-        pass
-
-    else:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=response.get(
-                "returnmessage",
-                "Invalid response from ZaloPay"
-            )
-        )
 
     transaction.gateway_response = json.dumps(
         response,
@@ -283,3 +282,108 @@ async def check_payment_status(transaction_id: int, db: AsyncSession = Depends(g
 
     return PaymentDetailResponse.model_validate(payment)
 
+
+
+# MOMO IPN
+@customer.post("/momo/ipn", status_code=status.HTTP_204_NO_CONTENT)
+async def momo_ipn(
+    callback_data: dict = Body(...),
+    db: AsyncSession = Depends(get_db)
+):
+    momo = MoMoService()
+
+    # Verify signature
+    if not momo.verify_ipn(callback_data):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid MoMo signature"
+        )
+
+    # Verify partner code
+    if callback_data.get("partnerCode") != momo.partner_code:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid partner code"
+        )
+
+    order_id = callback_data.get("orderId")
+
+    if not order_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Missing order ID"
+        )
+
+    # Find transaction
+    query = select(PaymentTransaction).options(
+        selectinload(PaymentTransaction.payment)
+        .selectinload(Payment.order)
+    ).where(
+        PaymentTransaction.transaction_code == order_id
+    ).with_for_update()
+
+    result = await db.execute(query)
+    transaction = result.scalar_one_or_none()
+
+    if transaction is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Payment transaction not found"
+        )
+
+    payment = transaction.payment
+
+    # Verify amount
+    try:
+        callback_amount = Decimal(str(callback_data.get("amount")))
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid payment amount"
+        )
+
+    if (
+        callback_amount != transaction.amount
+        or callback_amount != payment.amount
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Payment amount mismatch"
+        )
+
+    # Prevent duplicate callback from changing completed transaction
+    if transaction.transaction_status in ["SUCCESS", "FAILED"]:
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    result_code = callback_data.get("resultCode")
+
+    # Payment successful
+    if result_code == 0:
+
+        transaction.transaction_status = "SUCCESS"
+        payment.payment_status = "SUCCESS"
+
+        payment.paid_at = datetime.now(
+            ZoneInfo("Asia/Ho_Chi_Minh")
+        )
+
+        order = payment.order
+        order.status = "PROCESSING"
+
+    # Authorized, but not confirmed as captured
+    elif result_code == 9000:
+        pass
+
+    # Payment failed
+    else:
+        transaction.transaction_status = "FAILED"
+        payment.payment_status = "FAILED"
+
+    transaction.gateway_response = json.dumps(
+        callback_data,
+        ensure_ascii=False
+    )
+
+    await db.commit()
+
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -80,6 +80,9 @@ class ZaloPayService:
 
             response.raise_for_status()
 
+            response_data = response.json()
+            print("ZaloPay create order response:", response_data)
+
             return response.json()
 
     # VERIFY CALLBACK
@@ -127,5 +130,9 @@ class ZaloPayService:
             )
 
             response.raise_for_status()
+
+            response_data = response.json()
+            print("ZaloPay status response:", response_data)
+            
 
             return response.json()

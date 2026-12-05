@@ -37,6 +37,8 @@ from app.router.customer import (
     use_payments,
     reviews,
     check_notification,
+    category_catalog,
+    brand_catalog
 )
 
 
@@ -55,11 +57,15 @@ app.include_router(users.admin)
 app.include_router(brands.admin)
 app.include_router(categories.admin)
 
-# Product management
+# Product Management
 app.include_router(products.admin)
 app.include_router(product_variants.admin)
 app.include_router(product_attributes.admin)
 app.include_router(product_images.admin)
+
+# Cateroy & Brand Management
+app.include_router(category_catalog.customer)
+app.include_router(brand_catalog.customer)
 
 # Warhouses & Inventory & Stock Movement & Supplier Management
 app.include_router(warehouses.admin)
