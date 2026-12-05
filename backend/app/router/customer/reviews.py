@@ -123,9 +123,7 @@ async def create_review(
 @customer.get("/product/{product_id}/reviews", response_model=list[ReviewResponse])
 async def see_reivew(
     product_id: int,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role("CUSTOMER")),
-):
+    db: AsyncSession = Depends(get_db)):
 
     query = select(Product.id).where(Product.id == product_id)
 
