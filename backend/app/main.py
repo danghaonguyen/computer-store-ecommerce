@@ -42,8 +42,8 @@ from app.router.customer import (
 )
 
 
-
 app = FastAPI()
+
 
 # AUTHORIZATION
 app.include_router(auth.router)

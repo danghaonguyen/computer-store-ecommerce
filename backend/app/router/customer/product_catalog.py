@@ -7,17 +7,26 @@ from app.database.database import get_db
 from app.model_database.products.product import Product
 from app.model_database.products.product_variant import ProductVariant
 from app.schemas.product_catalog import ProductCatalogDetailResponse
-from app.schemas.product import ProductResponse
+from app.schemas.product import (
+    ProductResponse,
+    ProductCatalogListResponse,
+)
 
 
 customer = APIRouter(prefix="/catalog/products", tags=["Product Catalog"])
 
 
 # GET ACTIVE PRODUCT
-@customer.get("", response_model=list[ProductResponse])
+@customer.get("", response_model=list[ProductCatalogListResponse])
 async def get_catalog_products(db: AsyncSession = Depends(get_db)):
 
-    query = select(Product).where(Product.is_active == True)
+    query = (
+        select(Product)
+        .options(
+            selectinload(Product.images)
+        )
+        .where(Product.is_active == True)
+    )
 
     result = await db.execute(query)
 

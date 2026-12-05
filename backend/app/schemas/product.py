@@ -2,6 +2,7 @@ from decimal import Decimal
 from pydantic import BaseModel, Field
 from datetime import datetime
 
+from app.schemas.product_image import ProductImageResponse
 # CREATED PRODUCT
 class ProductCreate(BaseModel):
 
@@ -27,6 +28,14 @@ class ProductResponse(BaseModel):
     updated_at: datetime
 
     model_config = {"from_attributes" : True}
+
+
+# PRODUCT CATALOG LIST RESPONSE
+class ProductCatalogListResponse(ProductResponse):
+
+    images: list[ProductImageResponse] = Field(
+        default_factory=list
+    )
 
 # UPDATE PRODUCT
 class ProductUpdate(BaseModel):
