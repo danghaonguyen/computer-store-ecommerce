@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
@@ -7,27 +8,34 @@ from app.database.database import get_db
 from app.core.security import require_role
 from app.model_database.users.user import User
 from app.model_database.carts.cart import Cart
-from app.model_database.products.product_variant import ProductVariant
 from app.model_database.carts.cart_item import CartItem
+from app.model_database.products.product import Product
+from app.model_database.products.product_variant import ProductVariant
+
 from app.schemas.cart import (
-    CartResponse, 
-    CartItemCreate, 
+    CartResponse,
+    CartItemCreate,
     CartItemUpdate,
     CartItemResponse
 )
+
 
 customer = APIRouter(prefix="/cart", tags=["Carts - Customer"])
 
 
 # GET CART
 @customer.get("", response_model=CartResponse)
-async def get_cart(db: AsyncSession = Depends(get_db), 
-                   current_user: User = Depends(require_role("CUSTOMER"))
-                   ):
+async def get_cart(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_role("CUSTOMER"))
+):
 
     query = select(Cart).options(
 
-        selectinload(Cart.items).selectinload(CartItem.product_variant)
+        selectinload(Cart.items)
+        .selectinload(CartItem.product_variant)
+        .selectinload(ProductVariant.product)
+        .selectinload(Product.images)
 
     ).where(Cart.user_id == current_user.id)
 
@@ -47,17 +55,25 @@ async def get_cart(db: AsyncSession = Depends(get_db),
 
         except Exception:
             await db.rollback()
-            raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                                        detail="Failed to get cart")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to get cart"
+            )
 
     return cart
 
+
 # ADD CART ITEM IN CART
-@customer.post("/items", response_model=CartResponse, status_code=status.HTTP_201_CREATED)
-async def add_cart_item(item_data: CartItemCreate, 
-                        db: AsyncSession = Depends(get_db), 
-                        current_user: User = Depends(require_role("CUSTOMER"))
-                        ):
+@customer.post(
+    "/items",
+    response_model=CartResponse,
+    status_code=status.HTTP_201_CREATED
+)
+async def add_cart_item(
+    item_data: CartItemCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_role("CUSTOMER"))
+):
 
     query = select(ProductVariant).options(
 
@@ -70,15 +86,20 @@ async def add_cart_item(item_data: CartItemCreate,
     variant = result.scalar_one_or_none()
 
     if variant is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                            detail="Product variant not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Product variant not found"
+        )
 
     if not variant.is_active or not variant.product.is_active:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                                    detail="Product variant is not available")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Product variant is not available"
+        )
 
-
-    query = select(Cart).where(Cart.user_id == current_user.id)
+    query = select(Cart).where(
+        Cart.user_id == current_user.id
+    )
 
     result = await db.execute(query)
 
@@ -92,7 +113,6 @@ async def add_cart_item(item_data: CartItemCreate,
         await db.flush()
 
     query = select(CartItem).where(
-
         CartItem.cart_id == cart.id,
         CartItem.product_variant_id == variant.id
     )
@@ -117,7 +137,10 @@ async def add_cart_item(item_data: CartItemCreate,
 
         query = select(Cart).options(
 
-            selectinload(Cart.items).selectinload(CartItem.product_variant)
+            selectinload(Cart.items)
+            .selectinload(CartItem.product_variant)
+            .selectinload(ProductVariant.product)
+            .selectinload(Product.images)
 
         ).where(Cart.id == cart.id)
 
@@ -127,65 +150,103 @@ async def add_cart_item(item_data: CartItemCreate,
 
     except Exception:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                                    detail="Failed to create cart item")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to create cart item"
+        )
 
     return cart
 
+
 # UPDATE QUANTITY CART ITEM
-@customer.patch("/items/{item_id}", response_model=CartItemResponse)
-async def update_cart_item(item_id: int, item_data: CartItemUpdate, 
-                           db: AsyncSession = Depends(get_db),
-                           current_user: User = Depends(require_role("CUSTOMER"))
-                           ):
+@customer.patch(
+    "/items/{item_id}",
+    response_model=CartItemResponse
+)
+async def update_cart_item(
+    item_id: int,
+    item_data: CartItemUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_role("CUSTOMER"))
+):
 
     query = select(CartItem).options(
 
         selectinload(CartItem.product_variant)
+        .selectinload(ProductVariant.product)
+        .selectinload(Product.images)
 
-        ).join(Cart).where(CartItem.id == item_id,
-                                   Cart.user_id == current_user.id)
+    ).join(Cart).where(
+        CartItem.id == item_id,
+        Cart.user_id == current_user.id
+    )
 
     result = await db.execute(query)
 
     cart_item = result.scalar_one_or_none()
 
     if cart_item is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                            detail="Cart item not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Cart item not found"
+        )
 
     cart_item.quantity = item_data.quantity
 
     try:
         await db.commit()
-        await db.refresh(cart_item)
+
+        # Reload relationships after commit
+        query = select(CartItem).options(
+
+            selectinload(CartItem.product_variant)
+            .selectinload(ProductVariant.product)
+            .selectinload(Product.images)
+
+        ).join(Cart).where(
+            CartItem.id == item_id,
+            Cart.user_id == current_user.id
+        )
+
+        result = await db.execute(query)
+
+        cart_item = result.scalar_one()
 
     except Exception:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                                    detail="Failed to update quantity cart items")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to update quantity cart items"
+        )
 
     return cart_item
 
 
 # DELETE CART ITEM
-@customer.delete("/items/{item_id}", status_code=status.HTTP_200_OK)
-async def delete_cart_item(item_id: int,
-                           db: AsyncSession = Depends(get_db),
-                           current_user: User = Depends(require_role("CUSTOMER"))
-                           ):
+@customer.delete(
+    "/items/{item_id}",
+    status_code=status.HTTP_200_OK
+)
+async def delete_cart_item(
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_role("CUSTOMER"))
+):
 
-    query = select(CartItem).join(Cart).where(CartItem.id == item_id,
-                                              Cart.user_id == current_user.id)
-
+    query = select(CartItem).join(Cart).where(
+        CartItem.id == item_id,
+        Cart.user_id == current_user.id
+    )
 
     result = await db.execute(query)
 
     cart_item = result.scalar_one_or_none()
 
     if cart_item is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, 
-                            detail="Cart item not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Cart item not found"
+        )
 
     try:
         await db.delete(cart_item)
@@ -193,7 +254,9 @@ async def delete_cart_item(item_id: int,
 
     except Exception:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                                    detail="Failed to deletd cart item")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to delete cart item"
+        )
 
     return {"message": "Cart item deleted successfully"}
