@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.database.database import get_db
 from app.core.security import require_role
@@ -9,7 +10,13 @@ from app.model_database.products.product import Product
 from app.model_database.products.category import Category
 from app.model_database.products.brand import Brand
 from app.model_database.reviews.review import Review
-from app.schemas.product import ProductCreate, ProductResponse, ProductStatusUpdate, ProductUpdate
+from app.schemas.product import (
+    ProductCreate,
+    ProductResponse,
+    ProductStatusUpdate,
+    ProductUpdate,
+    ProductDetailResponse,
+)
 
 
 admin = APIRouter(prefix="/admin/products", tags=["Products Management"])
@@ -83,13 +90,20 @@ async def get_product(db: AsyncSession = Depends(get_db),
 
 
 # GET PRODUCT ID
-@admin.get("/{product_id}", response_model=ProductResponse)
+@admin.get("/{product_id}", response_model=ProductDetailResponse)
 async def get_product_id(product_id: int, 
                          db: AsyncSession = Depends(get_db), 
                          current_user: User = Depends(require_role("ADMIN"))
                          ):
 
-    query = select(Product).where(Product.id == product_id)
+    query = (
+        select(Product)
+        .options(
+            selectinload(Product.category),
+            selectinload(Product.brand)
+        )
+        .where(Product.id == product_id)
+    )
 
     result = await db.execute(query)
 

@@ -51,3 +51,28 @@ class ProductUpdate(BaseModel):
 class ProductStatusUpdate(BaseModel):
 
     is_active: bool
+
+
+# CATEGORY INFO
+class ProductCategoryInfo(BaseModel):
+
+    id: int
+    name: str
+
+    model_config = {"from_attributes": True}
+
+
+# BRAND INFO
+class ProductBrandInfo(BaseModel):
+
+    id: int
+    name: str
+
+    model_config = {"from_attributes": True}
+
+
+# PRODUCT DETAIL RESPONSE
+class ProductDetailResponse(ProductResponse):
+
+    category: ProductCategoryInfo
+    brand: ProductBrandInfo
