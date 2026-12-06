@@ -1,6 +1,6 @@
 
 import { create } from 'zustand';
-import cartService from '../services/cartService';
+import cartService from '../services/customer/cartService';
 
 const useCartStore = create((set) => ({
   cart: null,
