@@ -10,6 +10,9 @@ function ProductImages({ productId }) {
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
+  const [confirmDeleteImage, setConfirmDeleteImage] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
   const initialForm = {
     image_url: '',
     alt_text: '',
@@ -45,12 +48,7 @@ function ProductImages({ productId }) {
 
     setForm((prev) => ({
       ...prev,
-      [name]:
-        type === 'checkbox'
-          ? checked
-          : name === 'sort_order'
-            ? value
-            : value,
+      [name]: type === 'checkbox' ? checked : value,
     }));
   };
 
@@ -135,30 +133,31 @@ function ProductImages({ productId }) {
     }
   };
 
-  const handleDelete = async (imageId) => {
-    const confirmed = window.confirm(
-      'Bạn có chắc chắn muốn xóa ảnh này?'
-    );
-
-    if (!confirmed) return;
+  const handleDelete = async () => {
+    if (!confirmDeleteImage || deleting) return;
 
     try {
+      setDeleting(true);
+
       await adminProductService.deleteProductImage(
         productId,
-        imageId
+        confirmDeleteImage.id
       );
 
       toast.success('Xóa ảnh thành công');
 
-      if (editingId === imageId) {
+      if (editingId === confirmDeleteImage.id) {
         resetForm();
       }
 
+      setConfirmDeleteImage(null);
       await fetchImages();
     } catch (error) {
       toast.error(
         error.response?.data?.detail || 'Không thể xóa ảnh'
       );
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -322,7 +321,7 @@ function ProductImages({ productId }) {
                 <button
                   type="button"
                   className="product-image-delete"
-                  onClick={() => handleDelete(image.id)}
+                  onClick={() => setConfirmDeleteImage(image)}
                 >
                   Xóa
                 </button>
@@ -331,6 +330,57 @@ function ProductImages({ productId }) {
           ))
         )}
       </div>
+
+      {confirmDeleteImage && (
+        <div
+          className="product-image-modal-overlay"
+          onClick={() => {
+            if (!deleting) setConfirmDeleteImage(null);
+          }}
+        >
+          <div
+            className="product-image-delete-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="product-image-delete-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="product-image-delete-icon">
+              !
+            </div>
+
+            <h3 id="product-image-delete-title">
+              Xác nhận xóa hình ảnh
+            </h3>
+
+            <p>
+              Bạn có chắc chắn muốn xóa hình ảnh này không?
+              <br />
+              <strong>Hành động này không thể hoàn tác.</strong>
+            </p>
+
+            <div className="product-image-delete-actions">
+              <button
+                type="button"
+                className="product-image-delete-cancel"
+                onClick={() => setConfirmDeleteImage(null)}
+                disabled={deleting}
+              >
+                Hủy
+              </button>
+
+              <button
+                type="button"
+                className="product-image-delete-confirm"
+                onClick={handleDelete}
+                disabled={deleting}
+              >
+                {deleting ? 'Đang xóa...' : 'Xóa hình ảnh'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
