@@ -1,0 +1,248 @@
+
+.shipment-detail-page {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #1f2937;
+}
+
+.shipment-detail-header {
+    margin-bottom: 24px;
+}
+
+.shipment-detail-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 20px 0 8px;
+}
+
+.shipment-detail-header p {
+    color: #6b7280;
+    margin: 0;
+}
+
+.shipment-detail-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.shipment-detail-back:hover {
+    color: #1d4ed8;
+}
+
+.shipment-detail-status-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
+
+.shipment-detail-status-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.shipment-detail-status-content span {
+    display: block;
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.shipment-detail-status-content h2 {
+    font-size: 22px;
+    margin: 0 0 6px;
+    color: #1d4ed8;
+}
+
+.shipment-detail-status-content p {
+    margin: 0;
+    color: #475569;
+    font-size: 14px;
+}
+
+.shipment-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.shipment-detail-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.shipment-detail-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 16px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #2563eb;
+}
+
+.shipment-detail-card-title h3 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.shipment-detail-info-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.shipment-detail-info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.shipment-detail-info-item:last-child {
+    border-bottom: none;
+}
+
+.shipment-detail-info-item span {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.shipment-detail-info-item strong {
+    color: #1f2937;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.shipment-detail-address {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-top: 14px;
+    color: #2563eb;
+}
+
+.shipment-detail-address div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.shipment-detail-address span {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.shipment-detail-address strong {
+    color: #1f2937;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.shipment-detail-note {
+    color: #4b5563;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+}
+
+.shipment-detail-loading,
+.shipment-detail-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 350px;
+    padding: 24px;
+    color: #6b7280;
+}
+
+.shipment-detail-empty h2 {
+    color: #1f2937;
+    margin: 16px 0 8px;
+}
+
+.shipment-detail-empty p {
+    margin-bottom: 20px;
+}
+
+.shipment-detail-empty .shipment-detail-back {
+    margin-top: 8px;
+}
+
+@media (max-width: 768px) {
+    .shipment-detail-page {
+        padding: 16px;
+    }
+
+    .shipment-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .shipment-detail-header h1 {
+        font-size: 24px;
+    }
+
+    .shipment-detail-status-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .shipment-detail-status-card {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .shipment-detail-status-icon {
+        width: 48px;
+        height: 48px;
+    }
+
+    .shipment-detail-status-icon svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .shipment-detail-status-content h2 {
+        font-size: 18px;
+    }
+
+    .shipment-detail-card {
+        padding: 16px;
+    }
+
+    .shipment-detail-info-item {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .shipment-detail-info-item strong {
+        text-align: left;
+    }
+}
