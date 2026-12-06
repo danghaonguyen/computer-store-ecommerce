@@ -1,0 +1,394 @@
+
+* {
+    box-sizing: border-box;
+}
+
+.auth-page {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at top, rgba(37, 99, 235, 0.16), transparent 55%),
+        #090d18;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    color: #f8fafc;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 440px;
+}
+
+.auth-brand {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.brand-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    font-weight: 800;
+    font-size: 20px;
+}
+
+.auth-brand h1 {
+    font-size: 23px;
+    letter-spacing: 2px;
+    margin: 0;
+}
+
+.auth-brand h1 span {
+    color: #3b82f6;
+}
+
+.auth-brand p {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-top: 9px;
+}
+
+.auth-card {
+    background: #111827;
+    border: 1px solid #263449;
+    border-radius: 18px;
+    padding: 32px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.auth-heading {
+    margin-bottom: 26px;
+}
+
+.auth-heading h2 {
+    font-size: 25px;
+    margin: 0 0 8px;
+}
+
+.auth-heading p {
+    color: #94a3b8;
+    font-size: 14px;
+    margin: 0;
+}
+
+.auth-field {
+    margin-bottom: 19px;
+}
+
+.auth-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 9px;
+    color: #e2e8f0;
+}
+
+.auth-field label span {
+    color: #64748b;
+    font-weight: 400;
+}
+
+.auth-field input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    background: #0b1220;
+    color: white;
+    outline: none;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.auth-field input::placeholder {
+    color: #64748b;
+}
+
+.auth-field input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.auth-submit {
+    width: 100%;
+    height: 47px;
+    margin-top: 7px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.auth-submit:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+.auth-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.auth-switch {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+    margin-top: 24px;
+}
+
+.auth-switch a {
+    color: #60a5fa;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-switch a:hover {
+    color: #93c5fd;
+}
+
+.auth-footer {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 24px;
+}
+
+.register-card {
+    max-width: 100%;
+}
+
+.role-options {
+    margin-top: 22px;
+    padding: 16px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    background: #0b1220;
+}
+
+.role-options h3 {
+    font-size: 15px;
+    margin: 0 0 12px;
+}
+
+.role-options button {
+    width: 100%;
+    padding: 11px;
+    margin-top: 8px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #172338;
+    color: white;
+    cursor: pointer;
+}
+
+.role-options button:hover {
+    border-color: #3b82f6;
+}
+
+
+
+/* ROLE SELECTION MODAL */
+
+.role-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(9px);
+    animation: roleFadeIn 0.25s ease;
+}
+
+.role-modal {
+    width: 100%;
+    max-width: 440px;
+    padding: 34px;
+    border: 1px solid #334155;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #172338, #0f172a);
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.55);
+    text-align: center;
+    animation: roleSlideUp 0.3s ease;
+}
+
+.role-modal-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 17px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    color: white;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.role-modal h2 {
+    color: #f8fafc;
+    font-size: 25px;
+    margin: 0 0 9px;
+}
+
+.role-modal-description {
+    color: #94a3b8;
+    font-size: 14px;
+    margin: 0 0 28px;
+}
+
+.role-selection {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.role-card {
+    width: 100%;
+    min-height: 82px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    border: 1px solid #334155;
+    border-radius: 13px;
+    background: #111c30;
+    color: white;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+.role-card:hover {
+    transform: translateY(-3px);
+    background: #1b2b45;
+}
+
+.admin-role:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 5px 25px rgba(59, 130, 246, 0.12);
+}
+
+.customer-role:hover {
+    border-color: #22c55e;
+    box-shadow: 0 5px 25px rgba(34, 197, 94, 0.12);
+}
+
+.role-card-icon {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 11px;
+}
+
+.admin-role .role-card-icon {
+    color: #60a5fa;
+    background: rgba(37, 99, 235, 0.17);
+}
+
+.customer-role .role-card-icon {
+    color: #4ade80;
+    background: rgba(34, 197, 94, 0.13);
+}
+
+.role-card-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+.role-card-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.role-card-content strong {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.role-card-content span {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.role-arrow {
+    color: #64748b;
+    font-size: 22px;
+    transition: transform 0.2s;
+}
+
+.role-card:hover .role-arrow {
+    transform: translateX(4px);
+    color: white;
+}
+
+.role-modal-footer {
+    margin: 24px 0 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+@keyframes roleFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes roleSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .role-modal {
+        padding: 25px 19px;
+    }
+
+    .role-modal h2 {
+        font-size: 22px;
+    }
+
+    .role-card {
+        padding: 12px;
+    }
+}
+
+
+@media (max-width: 480px) {
+    .auth-page {
+        padding: 25px 15px;
+    }
+
+    .auth-card {
+        padding: 24px 19px;
+    }
+
+    .auth-heading h2 {
+        font-size: 22px;
+    }
+}
