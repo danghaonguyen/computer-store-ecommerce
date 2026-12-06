@@ -1,0 +1,692 @@
+
+/* ========================================
+   STOCK MOVEMENT PAGE
+======================================== */
+
+.stock-movement-page {
+    padding: 24px;
+    color: #1e293b;
+}
+
+.stock-movement-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stock-movement-header h1 {
+    margin: 0 0 7px;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.stock-movement-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* ========================================
+   BUTTONS
+======================================== */
+
+.stock-movement-primary-btn,
+.movement-back-btn,
+.movement-cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.stock-movement-primary-btn {
+    border: none;
+    background: #2563eb;
+    color: #fff;
+}
+
+.stock-movement-primary-btn:hover {
+    background: #1d4ed8;
+}
+
+.stock-movement-primary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.movement-back-btn,
+.movement-cancel-btn {
+    background: #fff;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.movement-back-btn:hover,
+.movement-cancel-btn:hover {
+    background: #f8fafc;
+}
+
+
+/* ========================================
+   STATISTICS
+======================================== */
+
+.stock-movement-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stock-movement-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.movement-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 10px;
+}
+
+.movement-stat-icon.total {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.movement-stat-icon.inbound {
+    color: #16a34a;
+    background: #f0fdf4;
+}
+
+.movement-stat-icon.outbound {
+    color: #dc2626;
+    background: #fef2f2;
+}
+
+.movement-stat-icon.adjustment {
+    color: #d97706;
+    background: #fffbeb;
+}
+
+.stock-movement-stat-card span {
+    display: block;
+    margin-bottom: 5px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.stock-movement-stat-card strong {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+
+/* ========================================
+   TABLE CONTENT & TOOLBAR
+======================================== */
+
+.stock-movement-content {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.stock-movement-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.stock-movement-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 340px;
+    max-width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    color: #94a3b8;
+}
+
+.stock-movement-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    color: #334155;
+    font-size: 14px;
+}
+
+.stock-movement-toolbar select {
+    height: 42px;
+    min-width: 190px;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    outline: none;
+}
+
+
+/* ========================================
+   TABLE
+======================================== */
+
+.stock-movement-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.stock-movement-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.stock-movement-table th {
+    padding: 15px 16px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.stock-movement-table td {
+    padding: 15px 16px;
+    border-top: 1px solid #f1f5f9;
+    color: #334155;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.stock-movement-table tbody tr:hover {
+    background: #fafcff;
+}
+
+
+/* ========================================
+   MOVEMENT TYPE BADGES
+======================================== */
+
+.movement-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.movement-in {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.movement-out {
+    color: #dc2626;
+    background: #fee2e2;
+}
+
+.movement-adjustment-in {
+    color: #0369a1;
+    background: #e0f2fe;
+}
+
+.movement-adjustment-out {
+    color: #b45309;
+    background: #fef3c7;
+}
+
+
+/* ========================================
+   TABLE CELLS & ACTIONS
+======================================== */
+
+.movement-quantity {
+    font-weight: 700;
+}
+
+.movement-note {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.movement-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    color: #2563eb;
+    background: #eff6ff;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.movement-action-btn:hover {
+    background: #dbeafe;
+}
+
+.movement-empty {
+    padding: 40px !important;
+    text-align: center;
+    color: #94a3b8 !important;
+}
+
+
+/* ========================================
+   STOCK MOVEMENT PAGINATION
+======================================== */
+
+.stock-movement-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.stock-movement-pagination-left,
+.stock-movement-pagination-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stock-movement-pagination-left {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.stock-movement-pagination-left select {
+    height: 34px;
+    min-width: 65px;
+    padding: 0 9px;
+    border: 1px solid #dbe1ea;
+    border-radius: 7px;
+    outline: none;
+    background: #fff;
+    color: #334155;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.stock-movement-pagination-left select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.stock-movement-pagination-left select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.stock-movement-pagination-range {
+    color: #64748b;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.stock-movement-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.stock-movement-pagination-btn,
+.stock-movement-pagination-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    background: #fff;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.stock-movement-pagination-btn:hover:not(:disabled),
+.stock-movement-pagination-number:hover:not(:disabled) {
+    border-color: #2563eb;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.stock-movement-pagination-number.active {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #fff;
+}
+
+.stock-movement-pagination-btn:disabled,
+.stock-movement-pagination-number:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.stock-movement-pagination-ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* ========================================
+   FORM
+======================================== */
+
+.stock-movement-form {
+    max-width: 900px;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.movement-form-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 22px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.movement-form-heading-icon,
+.movement-detail-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.movement-form-heading h2,
+.movement-detail-heading h2 {
+    margin: 0 0 5px;
+    font-size: 18px;
+}
+
+.movement-form-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.movement-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 20px;
+}
+
+.movement-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.movement-form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.movement-form-group label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.movement-form-group label span {
+    color: #dc2626;
+}
+
+.movement-form-group input,
+.movement-form-group select,
+.movement-form-group textarea {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #334155;
+    font-size: 14px;
+    font-family: inherit;
+    transition: 0.2s ease;
+}
+
+.movement-form-group textarea {
+    resize: vertical;
+}
+
+.movement-form-group input:focus,
+.movement-form-group select:focus,
+.movement-form-group textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.movement-form-group small {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.movement-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+
+/* ========================================
+   DETAIL
+======================================== */
+
+.stock-movement-detail {
+    max-width: 900px;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.movement-detail-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.movement-detail-heading h2 {
+    margin-bottom: 10px;
+}
+
+.movement-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.movement-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.movement-detail-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.movement-detail-item span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.movement-detail-item strong {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.movement-detail-item .movement-detail-quantity {
+    color: #2563eb;
+    font-size: 20px;
+}
+
+.movement-loading,
+.movement-not-found {
+    padding: 50px 20px;
+    text-align: center;
+    color: #64748b;
+}
+
+.movement-not-found h2 {
+    color: #1e293b;
+}
+
+.movement-not-found a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 1000px) {
+    .stock-movement-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .stock-movement-page {
+        padding: 16px;
+    }
+
+    .stock-movement-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stock-movement-header h1 {
+        font-size: 22px;
+    }
+
+    .stock-movement-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .stock-movement-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .stock-movement-search {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .stock-movement-toolbar select {
+        width: 100%;
+    }
+
+    .movement-form-grid,
+    .movement-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .movement-form-group.full-width,
+    .movement-detail-item.full-width {
+        grid-column: auto;
+    }
+
+    .stock-movement-form,
+    .stock-movement-detail {
+        padding: 18px;
+    }
+
+    .movement-form-footer {
+        flex-direction: column-reverse;
+    }
+
+    .movement-form-footer button,
+    .movement-form-footer a {
+        width: 100%;
+    }
+
+    .stock-movement-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stock-movement-pagination-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .stock-movement-pagination-controls {
+        gap: 3px;
+    }
+
+    .stock-movement-pagination-btn,
+    .stock-movement-pagination-number {
+        width: 30px;
+        height: 30px;
+    }
+}

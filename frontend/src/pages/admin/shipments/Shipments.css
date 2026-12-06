@@ -1,0 +1,643 @@
+
+.shipments-page {
+    padding: 24px;
+    color: #1e293b;
+}
+
+/* HEADER */
+
+.shipments-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.shipments-header h1 {
+    margin: 0 0 6px;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.shipments-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.shipments-header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.shipment-refresh-btn,
+.shipment-create-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: white;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.shipment-refresh-btn:hover:not(:disabled) {
+    background: #f8fafc;
+}
+
+.shipment-refresh-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.shipment-create-btn {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+}
+
+.shipment-create-btn:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.shipment-create-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* STATISTICS */
+
+.shipment-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.shipment-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.shipment-stat-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+}
+
+.shipment-stat-icon.blue {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.shipment-stat-icon.orange {
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+.shipment-stat-icon.purple {
+    background: #ede9fe;
+    color: #7c3aed;
+}
+
+.shipment-stat-icon.green {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.shipment-stat-card span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.shipment-stat-card h3 {
+    margin: 5px 0 0;
+    font-size: 23px;
+}
+
+/* CONTENT */
+
+.shipments-content {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* TOOLBAR */
+
+.shipments-toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.shipment-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 380px;
+    max-width: 100%;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    color: #94a3b8;
+}
+
+.shipment-search:focus-within {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.shipment-search input {
+    width: 100%;
+    padding: 10px 0;
+    border: none;
+    outline: none;
+    color: #334155;
+    font-size: 14px;
+}
+
+.shipments-toolbar select {
+    min-width: 160px;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: white;
+    color: #334155;
+    outline: none;
+    cursor: pointer;
+}
+
+.shipments-toolbar select:focus {
+    border-color: #3b82f6;
+}
+
+/* TABLE */
+
+.shipments-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.shipments-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.shipments-table th {
+    padding: 14px 16px;
+    background: #f8fafc;
+    color: #64748b;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.shipments-table td {
+    padding: 15px 16px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 13px;
+    color: #475569;
+}
+
+.shipments-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.shipment-order-number {
+    color: #2563eb !important;
+    font-weight: 600;
+}
+
+.shipment-recipient {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.shipment-recipient strong {
+    color: #334155;
+    font-weight: 600;
+}
+
+.shipment-recipient span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* STATUS */
+
+.shipment-status {
+    display: inline-flex;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.shipment-status.pending {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.shipment-status.preparing {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.shipment-status.shipped,
+.shipment-status.in_transit {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.shipment-status.delivered {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.shipment-status.failed {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.shipment-status.returned {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+/* ACTION */
+
+.shipment-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.shipment-view-btn:hover {
+    color: #1d4ed8;
+}
+
+/* EMPTY STATE */
+
+.shipment-empty {
+    padding: 40px !important;
+    text-align: center;
+    color: #94a3b8 !important;
+}
+
+/* PAGINATION */
+
+.shipments-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.shipments-pagination-left,
+.shipments-pagination-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.shipments-pagination-left select {
+    height: 34px;
+    min-width: 65px;
+    padding: 0 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    outline: none;
+    background: white;
+    color: #334155;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.shipments-pagination-left select:focus {
+    border-color: #3b82f6;
+}
+
+.shipments-pagination-left select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.shipments-pagination-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.shipments-pagination-range {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.shipments-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.shipments-pagination-btn,
+.shipments-pagination-number {
+    min-width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    background: white;
+    color: #475569;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.shipments-pagination-btn:hover:not(:disabled),
+.shipments-pagination-number:hover:not(:disabled) {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.shipments-pagination-number.active {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+}
+
+.shipments-pagination-btn:disabled,
+.shipments-pagination-number:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.shipments-pagination-ellipsis {
+    padding: 0 3px;
+    color: #94a3b8;
+}
+
+/* MODAL */
+
+.shipment-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.5);
+}
+
+.shipment-modal {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+}
+
+.shipment-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 22px;
+}
+
+.shipment-modal-header h2 {
+    margin: 0 0 5px;
+    font-size: 20px;
+}
+
+.shipment-modal-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.shipment-modal-header button {
+    display: flex;
+    padding: 5px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+}
+
+/* FORM */
+
+.shipment-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+.shipment-form-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.shipment-form-group input,
+.shipment-form-group select,
+.shipment-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    color: #334155;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.shipment-form-group input:focus,
+.shipment-form-group select:focus,
+.shipment-form-group textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.shipment-form-group select {
+    min-height: 42px;
+    cursor: pointer;
+}
+
+.shipment-form-group select option {
+    padding: 10px;
+    color: #334155;
+}
+
+.shipment-form-group small {
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* MODAL ACTIONS */
+
+.shipment-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.shipment-cancel-btn {
+    padding: 10px 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: white;
+    color: #475569;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.shipment-cancel-btn:hover {
+    background: #f8fafc;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .shipment-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .shipments-page {
+        padding: 16px;
+    }
+
+    .shipments-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .shipments-header-actions {
+        width: 100%;
+    }
+
+    .shipments-header-actions button {
+        flex: 1;
+    }
+
+    .shipment-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .shipments-toolbar {
+        flex-direction: column;
+    }
+
+    .shipment-search {
+        width: auto;
+    }
+
+    .shipments-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .shipments-pagination-right {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+
+    .shipments-pagination-controls {
+        gap: 4px;
+    }
+
+    .shipments-pagination-btn,
+    .shipments-pagination-number {
+        min-width: 30px;
+        height: 32px;
+    }
+
+    .shipment-modal {
+        padding: 18px;
+    }
+
+    .shipment-modal-actions button {
+        flex: 1;
+    }
+}
+
+.shipments-status-filter {
+    min-width: 190px;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #dbe1ea;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    outline: none;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.shipments-status-filter:hover {
+    border-color: #94a3b8;
+}
+
+.shipments-status-filter:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.shipments-status-filter option {
+    background: #fff;
+    color: #334155;
+    font-size: 14px;
+}
+
+@media (max-width: 900px) {
+    .shipments-status-filter {
+        width: 100%;
+    }
+}
