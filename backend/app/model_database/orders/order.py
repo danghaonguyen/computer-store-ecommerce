@@ -150,5 +150,6 @@ class Order(Base):
     )
 
     payment: Mapped["Payment | None"] = relationship(
-        back_populates="order"
+        back_populates="order",
+        uselist=False
     )
