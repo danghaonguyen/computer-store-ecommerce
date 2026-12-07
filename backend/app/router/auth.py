@@ -60,7 +60,16 @@ async def register_user(user_data: UserCreate, db: AsyncSession = Depends(get_db
     try:
         db.add(new_user)
         await db.commit()
-        await db.refresh(new_user)
+
+        # Load lại User cùng relationship roles
+        result = await db.execute(
+            select(User)
+            .options(selectinload(User.roles))
+            .where(User.id == new_user.id)
+        )
+
+        new_user = result.scalar_one()
+
 
     except Exception:
         await db.rollback()
