@@ -76,4 +76,4 @@ class PaymentCheckoutResponse(BaseModel):
 class ZaloPayCallbackRequest(BaseModel):
     data: str
     mac: str
-    type: int
+
