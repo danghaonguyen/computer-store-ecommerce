@@ -163,9 +163,9 @@ function Checkout() {
     }
   };
 
-  const handlePayWithMoMo = () => {
+  const handlePayWithZaloPay = () => {
     if (!payment?.payment_url || !payment?.transaction_id) {
-      toast.error('MoMo payment information is not available.');
+      toast.error('ZaloPay payment information is not available.');
       return;
     }
 
@@ -221,7 +221,7 @@ function Checkout() {
               paymentStatus === 'SUCCESS' ? 'is-success' : ''
             }`}
           >
-            {paymentStatus === 'SUCCESS' ? '✓' : '✓'}
+            ✓
           </div>
 
           <span className="checkout-eyebrow">
@@ -285,9 +285,9 @@ function Checkout() {
               <div className="checkout-payment-heading">
                 <div>
                   <span className="checkout-eyebrow">Payment method</span>
-                  <h2>MoMo Payment</h2>
+                  <h2>ZaloPay Payment</h2>
                 </div>
-                <span className="checkout-momo-label">MoMo</span>
+                <span className="checkout-zalopay-label">ZaloPay</span>
               </div>
 
               <div className="checkout-payment-amount">
@@ -303,16 +303,16 @@ function Checkout() {
               ) : (
                 <>
                   <p className="checkout-payment-message">
-                    Continue to MoMo to complete your payment.
+                    Continue to ZaloPay to complete your payment.
                   </p>
 
                   <div className="checkout-payment-actions">
                     <button
                       type="button"
                       className="checkout-submit-button"
-                      onClick={handlePayWithMoMo}
+                      onClick={handlePayWithZaloPay}
                     >
-                      Pay with MoMo
+                      Pay with ZaloPay
                     </button>
 
                     <button
