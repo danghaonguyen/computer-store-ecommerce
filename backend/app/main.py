@@ -4,7 +4,7 @@ from sqlalchemy import text
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database.database import get_db
-from app.router import auth, zalo_callback
+from app.router import auth
  
 from app.router.admin import (
     brands, 
@@ -63,10 +63,6 @@ app.include_router(product_variants.admin)
 app.include_router(product_attributes.admin)
 app.include_router(product_images.admin)
 
-# Cateroy & Brand Management
-app.include_router(category_catalog.customer)
-app.include_router(brand_catalog.customer)
-
 # Warhouses & Inventory & Stock Movement & Supplier Management
 app.include_router(warehouses.admin)
 app.include_router(inventories.admin)
@@ -88,6 +84,10 @@ app.include_router(check_reviews.admin)
 app.include_router(notifications.admin)
 
 # CUSTOMER ==========================================
+
+# Cateroy & Brand Management
+app.include_router(category_catalog.customer)
+app.include_router(brand_catalog.customer)
 
 # Cart & Set Order Management
 app.include_router(carts.customer)
@@ -111,8 +111,6 @@ app.include_router(reviews.customer)
 # Check notifications
 app.include_router(check_notification.customer)
 
-# ZALOPAY CALLBACK
-app.include_router(zalo_callback.callback_router)
 
 
 app.add_middleware(
