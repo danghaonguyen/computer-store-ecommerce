@@ -1,6 +1,15 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Clock3,
+  LoaderCircle,
+  RefreshCw,
+  XCircle,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { checkPaymentStatus } from '../../../services/customer/paymentService';
@@ -13,7 +22,6 @@ function PaymentResult() {
   const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState('');
 
-  // Keep the transaction ID in state even after clearing sessionStorage.
   const [transactionId] = useState(() =>
     sessionStorage.getItem('payment_transaction_id')
   );
@@ -65,9 +73,21 @@ function PaymentResult() {
   if (isLoading) {
     return (
       <div className="payment-result-page">
-        <div className="payment-result-card">
-          <h1>Checking Payment...</h1>
-          <p>Please wait while we verify your transaction.</p>
+        <div className="payment-result-card payment-loading">
+          <div className="payment-status-icon loading">
+            <LoaderCircle size={38} />
+          </div>
+
+          <span className="payment-eyebrow">ZaloPay Payment</span>
+          <h1>Verifying your payment</h1>
+          <p>
+            Please wait while we confirm your transaction.
+            This may take a few moments.
+          </p>
+
+          <div className="payment-loading-bar">
+            <span />
+          </div>
         </div>
       </div>
     );
@@ -77,72 +97,117 @@ function PaymentResult() {
     <div className="payment-result-page">
       <div className="payment-result-card">
         {error ? (
-          <>
-            <h1>Unable to Verify Payment</h1>
-            <p>{error}</p>
+          <div className="payment-content">
+            <div className="payment-status-icon error">
+              <AlertCircle size={38} />
+            </div>
 
-            <button
-              type="button"
-              onClick={handleCheckPayment}
-              disabled={isChecking}
-            >
-              {isChecking ? 'Checking...' : 'Try Again'}
-            </button>
+            <span className="payment-eyebrow">ZaloPay Payment</span>
+            <h1>Unable to verify payment</h1>
+            <p className="payment-description">{error}</p>
 
-            <Link to="/orders">View My Orders</Link>
-          </>
+            <div className="payment-actions">
+              <button
+                type="button"
+                className="payment-primary-button"
+                onClick={handleCheckPayment}
+                disabled={isChecking}
+              >
+                <RefreshCw size={17} className={isChecking ? 'spinning' : ''} />
+                {isChecking ? 'Checking...' : 'Try Again'}
+              </button>
+
+              <Link to="/orders" className="payment-secondary-button">
+                View My Orders <ArrowRight size={17} />
+              </Link>
+            </div>
+          </div>
         ) : payment?.payment_status === 'SUCCESS' ? (
-          <>
-            <h1>Payment Successful!</h1>
-            <p>Your payment has been completed successfully.</p>
+          <div className="payment-content">
+            <div className="payment-status-icon success">
+              <CheckCircle2 size={42} />
+            </div>
 
-            <p>
-              Transaction ID: <strong>{transactionId}</strong>
+            <span className="payment-eyebrow">ZaloPay Payment</span>
+            <span className="payment-status-label success-label">
+              Payment confirmed
+            </span>
+            <h1>Payment successful!</h1>
+            <p className="payment-description">
+              Your payment has been completed successfully.
+              Thank you for shopping with us!
             </p>
 
-            <Link to="/orders">View My Orders</Link>
-          </>
+            <div className="payment-actions">
+              <Link to="/orders" className="payment-primary-button">
+                View My Orders <ArrowRight size={17} />
+              </Link>
+            </div>
+          </div>
         ) : payment?.payment_status === 'FAILED' ? (
-          <>
-            <h1>Payment Failed</h1>
-            <p>
+          <div className="payment-content">
+            <div className="payment-status-icon failed">
+              <XCircle size={42} />
+            </div>
+
+            <span className="payment-eyebrow">ZaloPay Payment</span>
+            <span className="payment-status-label failed-label">
+              Payment unsuccessful
+            </span>
+            <h1>Payment failed</h1>
+            <p className="payment-description">
               {payment.transactions?.find(
                 (item) => item.id === Number(transactionId)
               )?.gateway_response
                 ? 'Your payment was rejected by the payment provider.'
-                : 'Your payment could not be completed.'}
+                : 'Your payment could not be completed. Please try again.'}
             </p>
 
-            <p>
-              Transaction ID: <strong>{transactionId}</strong>
-            </p>
-
-            <Link to="/orders">View My Orders</Link>
-          </>
+            <div className="payment-actions">
+              <Link to="/orders" className="payment-primary-button">
+                View My Orders <ArrowRight size={17} />
+              </Link>
+            </div>
+          </div>
         ) : (
-          <>
-            <h1>Payment Pending</h1>
-            <p>
-              Your payment is still being processed.
-              Please check again later.
+          <div className="payment-content">
+            <div className="payment-status-icon pending">
+              <Clock3 size={42} />
+            </div>
+
+            <span className="payment-eyebrow">ZaloPay Payment</span>
+            <span className="payment-status-label pending-label">
+              Awaiting confirmation
+            </span>
+            <h1>Payment is pending</h1>
+            <p className="payment-description">
+              Your payment is still being processed. Please check again
+              in a moment. Your transaction has not been confirmed yet.
             </p>
 
-            <p>
-              Transaction ID: <strong>{transactionId}</strong>
-            </p>
+            <div className="payment-actions">
+              <button
+                type="button"
+                className="payment-primary-button"
+                onClick={handleCheckPayment}
+                disabled={isChecking}
+              >
+                <RefreshCw size={17} className={isChecking ? 'spinning' : ''} />
+                {isChecking ? 'Checking...' : 'Check Payment Status'}
+              </button>
 
-            <button
-              type="button"
-              onClick={handleCheckPayment}
-              disabled={isChecking}
-            >
-              {isChecking ? 'Checking...' : 'Check Payment Status'}
-            </button>
-
-            <Link to="/orders">View My Orders</Link>
-          </>
+              <Link to="/orders" className="payment-secondary-button">
+                View My Orders <ArrowRight size={17} />
+              </Link>
+            </div>
+          </div>
         )}
       </div>
+
+      <p className="payment-security-note">
+        <span className="payment-security-dot" />
+        Secure payment verification powered by ZaloPay
+      </p>
     </div>
   );
 }
