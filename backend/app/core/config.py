@@ -8,15 +8,14 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int
 
 
-    # MoMo
-    momo_partner_code: str
-    momo_access_key: str
-    momo_secret_key: str
-    momo_endpoint: str
-    momo_query_endpoint: str
-    momo_redirect_url: str
-    momo_ipn_url: str
-
+   # ZaloPay API v2
+    zalopay_app_id: str
+    zalopay_key1: str
+    zalopay_key2: str
+    zalopay_create_url: str = "https://sb-openapi.zalopay.vn/v2/create"
+    zalopay_query_url: str = "https://sb-openapi.zalopay.vn/v2/query"
+    zalopay_callback_url: str
+    zalopay_redirect_url: str
 
     model_config = SettingsConfigDict(
         env_file=".env",
