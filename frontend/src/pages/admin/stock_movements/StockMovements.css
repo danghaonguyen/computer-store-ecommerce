@@ -6,7 +6,18 @@
 .stock-movement-page {
     padding: 24px;
     color: #1e293b;
+    box-sizing: border-box;
 }
+
+.stock-movement-page *,
+.stock-movement-page *::before,
+.stock-movement-page *::after {
+    box-sizing: border-box;
+}
+
+/* ========================================
+   HEADER
+======================================== */
 
 .stock-movement-header {
     display: flex;
@@ -27,7 +38,6 @@
     color: #64748b;
     font-size: 14px;
 }
-
 
 /* ========================================
    BUTTONS
@@ -56,7 +66,7 @@
     color: #fff;
 }
 
-.stock-movement-primary-btn:hover {
+.stock-movement-primary-btn:hover:not(:disabled) {
     background: #1d4ed8;
 }
 
@@ -67,16 +77,15 @@
 
 .movement-back-btn,
 .movement-cancel-btn {
+    border: 1px solid #e2e8f0;
     background: #fff;
     color: #475569;
-    border: 1px solid #e2e8f0;
 }
 
 .movement-back-btn:hover,
 .movement-cancel-btn:hover {
     background: #f8fafc;
 }
-
 
 /* ========================================
    STATISTICS
@@ -141,16 +150,15 @@
     font-weight: 700;
 }
 
-
 /* ========================================
-   TABLE CONTENT & TOOLBAR
+   CONTENT & TOOLBAR
 ======================================== */
 
 .stock-movement-content {
+    overflow: hidden;
     background: #fff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    overflow: hidden;
 }
 
 .stock-movement-toolbar {
@@ -177,23 +185,25 @@
 
 .stock-movement-search input {
     width: 100%;
+    min-width: 0;
     border: none;
     outline: none;
+    background: transparent;
     color: #334155;
     font-size: 14px;
 }
 
 .stock-movement-toolbar select {
-    height: 42px;
     min-width: 190px;
+    height: 42px;
     padding: 0 12px;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
+    outline: none;
     background: #fff;
     color: #334155;
-    outline: none;
+    cursor: pointer;
 }
-
 
 /* ========================================
    TABLE
@@ -232,7 +242,6 @@
     background: #fafcff;
 }
 
-
 /* ========================================
    MOVEMENT TYPE BADGES
 ======================================== */
@@ -268,7 +277,6 @@
     background: #fef3c7;
 }
 
-
 /* ========================================
    TABLE CELLS & ACTIONS
 ======================================== */
@@ -291,8 +299,8 @@
     width: 34px;
     height: 34px;
     border-radius: 7px;
-    color: #2563eb;
     background: #eff6ff;
+    color: #2563eb;
     text-decoration: none;
     transition: 0.2s ease;
 }
@@ -303,13 +311,12 @@
 
 .movement-empty {
     padding: 40px !important;
-    text-align: center;
     color: #94a3b8 !important;
+    text-align: center;
 }
 
-
 /* ========================================
-   STOCK MOVEMENT PAGINATION
+   PAGINATION
 ======================================== */
 
 .stock-movement-pagination {
@@ -334,8 +341,8 @@
 }
 
 .stock-movement-pagination-left select {
-    height: 34px;
     min-width: 65px;
+    height: 34px;
     padding: 0 9px;
     border: 1px solid #dbe1ea;
     border-radius: 7px;
@@ -383,7 +390,7 @@
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: 0.2s ease;
 }
 
 .stock-movement-pagination-btn:hover:not(:disabled),
@@ -414,12 +421,12 @@
     font-size: 13px;
 }
 
-
 /* ========================================
    FORM
 ======================================== */
 
 .stock-movement-form {
+    width: 100%;
     max-width: 900px;
     padding: 24px;
     background: #fff;
@@ -427,10 +434,14 @@
     border-radius: 12px;
 }
 
-.movement-form-heading {
+.movement-form-heading,
+.movement-detail-heading {
     display: flex;
     align-items: center;
     gap: 14px;
+}
+
+.movement-form-heading {
     padding-bottom: 22px;
     margin-bottom: 24px;
     border-bottom: 1px solid #e2e8f0;
@@ -445,8 +456,8 @@
     height: 48px;
     flex-shrink: 0;
     border-radius: 10px;
-    color: #2563eb;
     background: #eff6ff;
+    color: #2563eb;
 }
 
 .movement-form-heading h2,
@@ -471,6 +482,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-width: 0;
 }
 
 .movement-form-group.full-width {
@@ -503,6 +515,11 @@
     transition: 0.2s ease;
 }
 
+.movement-form-group select {
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+
 .movement-form-group textarea {
     resize: vertical;
 }
@@ -512,6 +529,14 @@
 .movement-form-group textarea:focus {
     border-color: #3b82f6;
     box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.movement-form-group input:disabled,
+.movement-form-group select:disabled,
+.movement-form-group textarea:disabled {
+    background: #f8fafc;
+    color: #94a3b8;
+    cursor: not-allowed;
 }
 
 .movement-form-group small {
@@ -528,12 +553,12 @@
     border-top: 1px solid #e2e8f0;
 }
 
-
 /* ========================================
    DETAIL
 ======================================== */
 
 .stock-movement-detail {
+    width: 100%;
     max-width: 900px;
     padding: 24px;
     background: #fff;
@@ -542,9 +567,6 @@
 }
 
 .movement-detail-heading {
-    display: flex;
-    align-items: center;
-    gap: 15px;
     padding-bottom: 24px;
     margin-bottom: 24px;
     border-bottom: 1px solid #e2e8f0;
@@ -564,6 +586,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-width: 0;
 }
 
 .movement-detail-item.full-width {
@@ -587,11 +610,15 @@
     font-size: 20px;
 }
 
+/* ========================================
+   LOADING & EMPTY STATE
+======================================== */
+
 .movement-loading,
 .movement-not-found {
     padding: 50px 20px;
-    text-align: center;
     color: #64748b;
+    text-align: center;
 }
 
 .movement-not-found h2 {
@@ -603,7 +630,6 @@
     text-decoration: none;
 }
 
-
 /* ========================================
    RESPONSIVE
 ======================================== */
@@ -611,6 +637,13 @@
 @media (max-width: 1000px) {
     .stock-movement-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .stock-movement-form,
+    .stock-movement-detail {
+        max-width: 100%;
     }
 }
 
@@ -639,7 +672,6 @@
 
     .stock-movement-search {
         width: 100%;
-        box-sizing: border-box;
     }
 
     .stock-movement-toolbar select {

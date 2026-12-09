@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save, ArrowLeftRight } from 'lucide-react';
@@ -5,6 +6,7 @@ import { toast } from 'react-toastify';
 
 import adminStockMovementService from '../../../services/admin/adminStockMovementService';
 import adminInventoryService from '../../../services/admin/adminInventoryService';
+import { getSuppliers } from '../../../services/admin/adminSupplierService';
 
 import './StockMovements.css';
 
@@ -19,7 +21,10 @@ function StockMovementForm() {
     const navigate = useNavigate();
 
     const [inventories, setInventories] = useState([]);
+    const [suppliers, setSuppliers] = useState([]);
+
     const [loadingInventories, setLoadingInventories] = useState(true);
+    const [loadingSuppliers, setLoadingSuppliers] = useState(true);
     const [submitting, setSubmitting] = useState(false);
 
     const [form, setForm] = useState({
@@ -33,9 +38,7 @@ function StockMovementForm() {
     useEffect(() => {
         const fetchInventories = async () => {
             try {
-                const data =
-                    await adminInventoryService.getInventories();
-
+                const data = await adminInventoryService.getInventories();
                 setInventories(data);
             } catch (error) {
                 toast.error(
@@ -47,7 +50,22 @@ function StockMovementForm() {
             }
         };
 
+        const fetchSuppliers = async () => {
+            try {
+                const data = await getSuppliers();
+                setSuppliers(data);
+            } catch (error) {
+                toast.error(
+                    error.response?.data?.detail ||
+                    'Không thể tải danh sách nhà cung cấp.'
+                );
+            } finally {
+                setLoadingSuppliers(false);
+            }
+        };
+
         fetchInventories();
+        fetchSuppliers();
     }, []);
 
     const handleChange = (e) => {
@@ -72,20 +90,13 @@ function StockMovementForm() {
             return;
         }
 
-        if (
-            form.movement_type === 'IN' &&
-            !form.supplier_id
-        ) {
-            toast.error('Nhập kho bắt buộc phải có Supplier ID.');
+        if (!Number.isInteger(Number(form.quantity))) {
+            toast.error('Số lượng phải là số nguyên.');
             return;
         }
 
-        if (
-            form.supplier_id &&
-            (!Number.isInteger(Number(form.supplier_id)) ||
-                Number(form.supplier_id) <= 0)
-        ) {
-            toast.error('Supplier ID không hợp lệ.');
+        if (form.movement_type === 'IN' && !form.supplier_id) {
+            toast.error('Nhập kho bắt buộc phải chọn nhà cung cấp.');
             return;
         }
 
@@ -103,9 +114,7 @@ function StockMovementForm() {
             setSubmitting(true);
 
             const result =
-                await adminStockMovementService.createStockMovement(
-                    payload
-                );
+                await adminStockMovementService.createStockMovement(payload);
 
             toast.success('Tạo giao dịch thành công!');
 
@@ -135,12 +144,13 @@ function StockMovementForm() {
     };
 
     return (
-        
         <div className="stock-movement-page">
             <div className="stock-movement-header">
                 <div>
                     <h1>Tạo giao dịch kho</h1>
-                    <p>Ghi nhận hoạt động nhập, xuất và điều chỉnh tồn kho</p>
+                    <p>
+                        Ghi nhận hoạt động nhập, xuất và điều chỉnh tồn kho
+                    </p>
                 </div>
 
                 <Link
@@ -187,15 +197,12 @@ function StockMovementForm() {
                             </option>
 
                             {inventories.map((item) => (
-                                <option
-                                    key={item.id}
-                                    value={item.id}
-                                >
+                                <option key={item.id} value={item.id}>
                                     {item.id} - {item.product_name}
                                     {' / '}
                                     {item.variant_name}
-                                    {' - '}
-                                    SKU: {item.sku}
+                                    {' - SKU: '}
+                                    {item.sku}
                                     {' (SL: '}
                                     {item.quantity}
                                     {')'}
@@ -228,21 +235,34 @@ function StockMovementForm() {
 
                     <div className="movement-form-group">
                         <label>
-                            Supplier ID
+                            Nhà cung cấp
                             {form.movement_type === 'IN' && (
                                 <span> *</span>
                             )}
                         </label>
 
-                        <input
-                            type="number"
+                        <select
                             name="supplier_id"
                             value={form.supplier_id}
                             onChange={handleChange}
-                            min="1"
-                            placeholder="Nhập ID nhà cung cấp"
                             required={form.movement_type === 'IN'}
-                        />
+                            disabled={loadingSuppliers}
+                        >
+                            <option value="">
+                                {loadingSuppliers
+                                    ? 'Đang tải nhà cung cấp...'
+                                    : 'Chọn nhà cung cấp'}
+                            </option>
+
+                            {suppliers.map((supplier) => (
+                                <option
+                                    key={supplier.id}
+                                    value={supplier.id}
+                                >
+                                    {supplier.name}
+                                </option>
+                            ))}
+                        </select>
 
                         <small>
                             Bắt buộc đối với giao dịch nhập kho.
@@ -290,7 +310,11 @@ function StockMovementForm() {
                     <button
                         type="submit"
                         className="stock-movement-primary-btn"
-                        disabled={submitting || loadingInventories}
+                        disabled={
+                            submitting ||
+                            loadingInventories ||
+                            loadingSuppliers
+                        }
                     >
                         <Save size={17} />
                         {submitting ? 'Đang xử lý...' : 'Tạo giao dịch'}

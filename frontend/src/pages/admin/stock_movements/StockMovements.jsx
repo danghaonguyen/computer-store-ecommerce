@@ -293,8 +293,8 @@ function StockMovements() {
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>Inventory ID</th>
-                                <th>Supplier ID</th>
+                                <th>Tên kho</th>
+                                <th>Nhà cung cấp</th>
                                 <th>Loại giao dịch</th>
                                 <th>Số lượng</th>
                                 <th>Ghi chú</th>
@@ -327,13 +327,9 @@ function StockMovements() {
                                         <tr key={item.id}>
                                             <td>{item.id}</td>
 
-                                            <td>{item.inventory_id}</td>
+                                            <td>{item.inventory?.warehouse?.name || '—'}</td>
 
-                                            <td>
-                                                {item.supplier_id
-                                                    ? `${item.supplier_id}`
-                                                    : '—'}
-                                            </td>
+                                            <td>{item.supplier?.name || '—'}</td>
 
                                             <td>
                                                 <span

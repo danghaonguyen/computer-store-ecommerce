@@ -123,9 +123,8 @@ function StockMovementDetail() {
                         <h2>Giao dịch {movement.id}</h2>
 
                         <span
-                            className={`movement-type-badge ${
-                                config?.className || ''
-                            }`}
+                            className={`movement-type-badge ${config?.className || ''
+                                }`}
                         >
                             {config?.label || movement.movement_type}
                         </span>
@@ -139,16 +138,16 @@ function StockMovementDetail() {
                     </div>
 
                     <div className="movement-detail-item">
-                        <span>Inventory ID</span>
-                        <strong>{movement.inventory_id}</strong>
+                        <span>Tên kho</span>
+                        <strong>
+                            {movement.inventory?.warehouse?.name || '—'}
+                        </strong>
                     </div>
 
                     <div className="movement-detail-item">
-                        <span>Supplier ID</span>
+                        <span>Nhà cung cấp</span>
                         <strong>
-                            {movement.supplier_id
-                                ? `${movement.supplier_id}`
-                                : 'Không có'}
+                            {movement.supplier?.name || 'Không có'}
                         </strong>
                     </div>
 
