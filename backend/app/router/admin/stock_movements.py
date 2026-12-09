@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.database.database import get_db
 from app.model_database.inventory.stock_movement import StockMovement
@@ -18,6 +19,17 @@ from app.model_database.users.user import User
 
 
 admin = APIRouter(prefix="/admin/stock-movements", tags=["Stock Movements Management"])
+
+
+
+# LOAD RELATIONSHIP 
+def stock_movement_query():
+    return select(StockMovement).options(
+        selectinload(StockMovement.inventory).selectinload(
+            Inventory.warehouse
+        ),
+        selectinload(StockMovement.supplier)
+    )
 
 
 # CREATE STOCK MOVEMENT
@@ -76,7 +88,14 @@ async def create_stock_movement(payload: StockMovementCreate,
     try:
         db.add(stock_movement)
         await db.commit()
-        await db.refresh(stock_movement)
+        
+        query = stock_movement_query().where(
+            StockMovement.id == stock_movement.id
+        )
+
+        result = await db.execute(query)
+        stock_movement = result.scalar_one()
+
 
     except Exception:
         await db.rollback()
@@ -92,7 +111,7 @@ async def get_stock_movement(db: AsyncSession = Depends(get_db),
                              current_user: User = Depends(require_role("ADMIN"))
                              ):
 
-    query = select(StockMovement).order_by(StockMovement.created_at.desc())
+    query = (stock_movement_query().order_by(StockMovement.created_at.desc()))
 
     result = await db.execute(query)
 
@@ -108,7 +127,7 @@ async def get_stock_movement_id(stock_movement_id: int,
                                 current_user: User = Depends(require_role("ADMIN"))
                                 ):
 
-    query = select(StockMovement).where(StockMovement.id == stock_movement_id)
+    query = stock_movement_query().where(StockMovement.id == stock_movement_id)
 
     result = await db.execute(query)
 
