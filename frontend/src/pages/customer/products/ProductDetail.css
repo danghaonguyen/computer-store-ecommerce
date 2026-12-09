@@ -4,7 +4,8 @@
 ========================================= */
 
 .product-detail-page {
-    min-height: 100vh;
+    width: 100%;
+    flex: 1;
     padding: 30px 24px 80px;
     background: #f7f9fc;
 }
@@ -40,9 +41,7 @@
     white-space: nowrap;
 }
 
-/* =========================================
-   MAIN PRODUCT LAYOUT
-========================================= */
+/* MAIN PRODUCT LAYOUT */
 
 .product-detail-container {
     display: grid;
@@ -54,9 +53,7 @@
     margin: 0 auto;
 }
 
-/* =========================================
-   PRODUCT IMAGE GALLERY
-========================================= */
+/* PRODUCT IMAGE GALLERY */
 
 .product-detail-gallery {
     display: flex;
@@ -156,8 +153,6 @@
     object-fit: contain;
 }
 
-/* PRIMARY IMAGE LABEL */
-
 .product-detail-primary-label {
     position: absolute;
     bottom: 4px;
@@ -171,9 +166,7 @@
     line-height: 1.2;
 }
 
-/* =========================================
-   PRODUCT INFORMATION
-========================================= */
+/* PRODUCT INFORMATION */
 
 .product-detail-info {
     position: relative;
@@ -270,9 +263,7 @@
     letter-spacing: -0.5px;
 }
 
-/* =========================================
-   PRODUCT VARIANTS
-========================================= */
+/* PRODUCT VARIANTS */
 
 .product-detail-variants {
     margin: 25px 0 20px;
@@ -350,9 +341,7 @@
     font-size: 13px;
 }
 
-/* =========================================
-   AVAILABILITY
-========================================= */
+/* AVAILABILITY */
 
 .product-detail-stock {
     display: inline-flex;
@@ -389,9 +378,7 @@
     background: #ef4444;
 }
 
-/* =========================================
-   PURCHASE ACTIONS
-========================================= */
+/* PURCHASE ACTIONS */
 
 .product-detail-purchase {
     display: grid;
@@ -472,9 +459,7 @@
     cursor: not-allowed;
 }
 
-/* =========================================
-   CUSTOMER REVIEWS
-========================================= */
+/* CUSTOMER REVIEWS */
 
 .product-reviews {
     width: 100%;
@@ -774,9 +759,7 @@
     cursor: not-allowed;
 }
 
-/* =========================================
-   LOADING AND ERROR STATES
-========================================= */
+/* LOADING AND ERROR STATES */
 
 .product-detail-state {
     display: flex;
@@ -831,9 +814,7 @@
     }
 }
 
-/* =========================================
-   RESPONSIVE
-========================================= */
+/* RESPONSIVE */
 
 @media (max-width: 1000px) {
     .product-detail-container {

@@ -1,9 +1,11 @@
+
 /* =========================================
    PRODUCTS PAGE
 ========================================= */
 
 .products-page {
-    min-height: 100vh;
+    width: 100%;
+    flex: 1;
     padding: 32px 24px 80px;
     background: #f7f9fc;
 }
@@ -71,7 +73,7 @@
     border-bottom: 1px solid #edf0f5;
 }
 
-.filter-header>div {
+.filter-header > div {
     display: flex;
     align-items: center;
     gap: 9px;
