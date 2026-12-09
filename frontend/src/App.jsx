@@ -50,9 +50,9 @@ import AdminWarehouses from './pages/admin/warehouses/Warehouses';
 import AdminWarehouseForm from './pages/admin/warehouses/WarehouseForm';
 import AdminWarehouseDetail from './pages/admin/warehouses/WarehouseDetail';
 
-import AdminStockMovements from './pages/admin/stock movements/StockMovements';
-import AdminStockMovementForm from './pages/admin/stock movements/StockMovementForm';
-import AdminStockMovementDetail from './pages/admin/stock movements/StockMovementDetail';
+import AdminStockMovements from './pages/admin/stock_movements/StockMovements';
+import AdminStockMovementForm from './pages/admin/stock_movements/StockMovementForm';
+import AdminStockMovementDetail from './pages/admin/stock_movements/StockMovementDetail';
 
 import AdminUsers from './pages/admin/users/Users';
 import AdminUserDetail from './pages/admin/users/UserDetail';
