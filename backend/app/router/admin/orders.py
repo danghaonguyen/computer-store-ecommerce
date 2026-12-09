@@ -162,7 +162,9 @@ async def get_order_id(order_id: int, db: AsyncSession = Depends(get_db),
                        current_user: User = Depends(require_role("ADMIN"))
                        ):
 
-    query = (select(Order).options(selectinload(Order.items), selectinload(Order.payment)).where(Order.id == order_id))
+    query = (select(Order).options(selectinload(Order.items), 
+                                   selectinload(Order.payment), 
+                                   selectinload(Order.user)).where(Order.id == order_id))
 
     result = await db.execute(query)
 
