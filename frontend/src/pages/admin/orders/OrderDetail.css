@@ -459,3 +459,189 @@
     justify-content: flex-end;
   }
 }
+
+
+/* PAYMENT INFORMATION */
+
+.order-payment-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.order-payment-status > span:first-child {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.payment-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.payment-status-badge.success {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.payment-status-badge.pending {
+  color: #a16207;
+  background: #fef9c3;
+}
+
+.payment-status-badge.failed {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.payment-status-badge.refunded {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.payment-status-badge.cancelled {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+.payment-status-badge.unknown {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+/* CUSTOMER AND RECIPIENT INFORMATION */
+
+.order-customer-recipient-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.order-customer-recipient-grid > .order-detail-card {
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.order-detail-info-grid.single-column {
+  grid-template-columns: 1fr;
+}
+
+.order-detail-info-grid.single-column > div {
+  min-width: 0;
+}
+
+/* PAYMENT INFORMATION */
+
+.order-payment-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.order-payment-status > span:first-child {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.payment-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.payment-status-badge.success {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.payment-status-badge.pending {
+  color: #a16207;
+  background: #fef9c3;
+}
+
+.payment-status-badge.failed {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.payment-status-badge.refunded {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.payment-status-badge.cancelled {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+.payment-status-badge.unknown {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+  .order-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .order-detail-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (max-width: 650px) {
+  .order-customer-recipient-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .order-detail-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .order-detail-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .order-detail-info-grid .order-address {
+    grid-column: auto;
+  }
+
+  .order-detail-card {
+    padding: 16px;
+  }
+
+  .order-detail-heading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .order-detail-heading-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}

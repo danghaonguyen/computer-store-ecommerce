@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, RefreshCw, Save } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -13,6 +13,19 @@ const statusLabels = {
   PROCESSING: 'Đang xử lý',
   SHIPPED: 'Đang giao hàng',
   DELIVERED: 'Đã giao hàng',
+};
+
+const paymentStatusLabels = {
+  PENDING: 'Chờ thanh toán',
+  SUCCESS: 'Đã thanh toán',
+  FAILED: 'Thanh toán thất bại',
+  REFUNDED: 'Đã hoàn tiền',
+  CANCELLED: 'Đã hủy',
+};
+
+const paymentMethodLabels = {
+  COD: 'Thanh toán khi nhận hàng (COD)',
+  ZALOPAY: 'ZaloPay',
 };
 
 const allowedTransitions = {
@@ -31,7 +44,6 @@ const formatCurrency = (value) => {
 
 const formatDate = (value) => {
   if (!value) return '—';
-
   return new Date(value).toLocaleString('vi-VN');
 };
 
@@ -49,7 +61,6 @@ function getErrorMessage(error) {
 
 function OrderDetail() {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const [order, setOrder] = useState(null);
   const [history, setHistory] = useState([]);
@@ -67,7 +78,7 @@ function OrderDetail() {
       try {
         const historyData = await adminOrderService.getOrderHistory(id);
         setHistory(Array.isArray(historyData) ? historyData : []);
-      } catch (error) {
+      } catch {
         setHistory([]);
         toast.error('Không thể tải lịch sử trạng thái đơn hàng.');
       }
@@ -131,12 +142,14 @@ function OrderDetail() {
     );
   }
 
+  const paymentStatus = order.payment?.payment_status;
+  const paymentMethod = order.payment?.payment_method;
+
   return (
     <div className="admin-order-detail-page">
       <div className="admin-page-heading order-detail-heading">
         <div>
           <h1>Chi tiết đơn hàng</h1>
-
           <p>
             Mã đơn hàng: <strong>{order.order_number}</strong>
           </p>
@@ -162,6 +175,7 @@ function OrderDetail() {
 
       <div className="order-detail-layout">
         <div className="order-detail-main">
+          {/* ORDER INFORMATION */}
           <section className="order-detail-card">
             <div className="order-detail-card-heading">
               <h2>Thông tin đơn hàng</h2>
@@ -180,16 +194,6 @@ function OrderDetail() {
               </div>
 
               <div>
-                <span>ID đơn hàng</span>
-                <strong>{order.id}</strong>
-              </div>
-
-              <div>
-                <span>ID khách hàng</span>
-                <strong>{order.user_id}</strong>
-              </div>
-
-              <div>
                 <span>Ngày đặt hàng</span>
                 <strong>{formatDate(order.created_at)}</strong>
               </div>
@@ -201,41 +205,67 @@ function OrderDetail() {
             </div>
           </section>
 
-          <section className="order-detail-card">
-            <h2>Thông tin người nhận</h2>
+          {/* CUSTOMER AND RECIPIENT INFORMATION */}
+          <div className="order-customer-recipient-grid">
+            <section className="order-detail-card">
+              <h2>Thông tin người nhận</h2>
 
-            <div className="order-detail-info-grid">
-              <div>
-                <span>Họ và tên</span>
-                <strong>{order.recipient_name}</strong>
+              <div className="order-detail-info-grid single-column">
+                <div>
+                  <span>Họ và tên người nhận</span>
+                  <strong>{order.recipient_name || '—'}</strong>
+                </div>
+
+                <div>
+                  <span>Số điện thoại</span>
+                  <strong>{order.recipient_phone || '—'}</strong>
+                </div>
+
+                <div>
+                  <span>Địa chỉ giao hàng</span>
+                  <strong>
+                    {[
+                      order.shipping_address,
+                      order.shipping_ward,
+                      order.shipping_district,
+                      order.shipping_province,
+                    ]
+                      .filter(Boolean)
+                      .join(', ') || '—'}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Ghi chú</span>
+                  <strong>{order.note || 'Không có ghi chú'}</strong>
+                </div>
               </div>
+            </section>
 
-              <div>
-                <span>Số điện thoại</span>
-                <strong>{order.recipient_phone}</strong>
-              </div>
+            <section className="order-detail-card">
+              <h2>Thông tin khách hàng đặt</h2>
 
-              <div className="order-address">
-                <span>Địa chỉ giao hàng</span>
-                <strong>
-                  {[
-                    order.shipping_address,
-                    order.shipping_ward,
-                    order.shipping_district,
-                    order.shipping_province,
-                  ]
-                    .filter(Boolean)
-                    .join(', ')}
-                </strong>
-              </div>
+              {order.user ? (
+                <div className="order-detail-info-grid single-column">
+                  <div>
+                    <span>Tên đăng nhập</span>
+                    <strong>{order.user.username || '—'}</strong>
+                  </div>
 
-              <div className="order-address">
-                <span>Ghi chú</span>
-                <strong>{order.note || 'Không có ghi chú'}</strong>
-              </div>
-            </div>
-          </section>
+                  <div>
+                    <span>Họ và tên khách hàng</span>
+                    <strong>{order.user.full_name || '—'}</strong>
+                  </div>
+                </div>
+              ) : (
+                <div className="order-detail-empty">
+                  Không có thông tin khách hàng.
+                </div>
+              )}
+            </section>
+          </div>
 
+          {/* ORDER ITEMS */}
           <section className="order-detail-card">
             <h2>Sản phẩm trong đơn hàng</h2>
 
@@ -269,9 +299,7 @@ function OrderDetail() {
                         </td>
 
                         <td>{item.sku}</td>
-
                         <td>{formatCurrency(item.unit_price)}</td>
-
                         <td>{item.quantity}</td>
 
                         <td className="order-item-subtotal">
@@ -285,6 +313,7 @@ function OrderDetail() {
             )}
           </section>
 
+          {/* ORDER HISTORY */}
           <section className="order-detail-card order-history-card">
             <h2>Lịch sử trạng thái</h2>
 
@@ -318,7 +347,9 @@ function OrderDetail() {
           </section>
         </div>
 
+        {/* SIDEBAR */}
         <aside className="order-detail-sidebar">
+          {/* TOTAL */}
           <section className="order-detail-card">
             <h2>Tổng thanh toán</h2>
 
@@ -345,12 +376,42 @@ function OrderDetail() {
             </div>
           </section>
 
+          {/* PAYMENT INFORMATION */}
+          <section className="order-detail-card">
+            <h2>Thông tin thanh toán</h2>
+
+            {order.payment ? (
+              <>
+                <div className="order-price-row">
+                  <span>Phương thức thanh toán</span>
+                  <strong>
+                    {paymentMethodLabels[paymentMethod] || paymentMethod || '—'}
+                  </strong>
+                </div>
+
+                <div className="order-payment-status">
+                  <span>Trạng thái thanh toán</span>
+
+                  <span
+                    className={`payment-status-badge ${paymentStatus?.toLowerCase() || 'unknown'}`}
+                  >
+                    {paymentStatusLabels[paymentStatus] || paymentStatus || 'Không xác định'}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <div className="order-detail-empty">
+                Đơn hàng chưa có thông tin thanh toán.
+              </div>
+            )}
+          </section>
+
+          {/* UPDATE STATUS */}
           <section className="order-detail-card">
             <h2>Cập nhật trạng thái</h2>
 
             <div className="order-current-status">
               <span>Trạng thái hiện tại</span>
-
               <strong>
                 {statusLabels[order.status] || order.status}
               </strong>
@@ -360,10 +421,7 @@ function OrderDetail() {
               <>
                 <div className="order-next-status">
                   <span>Trạng thái tiếp theo</span>
-
-                  <strong>
-                    {statusLabels[nextStatus]}
-                  </strong>
+                  <strong>{statusLabels[nextStatus]}</strong>
                 </div>
 
                 <div className="order-note-field">
@@ -387,7 +445,6 @@ function OrderDetail() {
                   disabled={submitting}
                 >
                   <Save size={16} />
-
                   {submitting
                     ? 'Đang cập nhật...'
                     : 'Xác nhận cập nhật'}
