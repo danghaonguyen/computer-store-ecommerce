@@ -71,11 +71,20 @@ class OrderPaymentResponse(BaseModel):
 
     model_config = {"from_attributes": True}
 
+
+# OUTPUT ORDER USER
+class OrderUserResponse(BaseModel):
+    username: str
+    full_name: str | None = None
+
+    model_config = {"from_attributes": True}
+
 # OUTPUT ORDER DETAIL
 class OrderDetailResponse(OrderResponse):
 
     items: list[OrderItemResponse]
     payment: OrderPaymentResponse | None = None
+    user: OrderUserResponse | None = None
 
 
 # UPDATE ORDER STATUS FOR ADMIN
