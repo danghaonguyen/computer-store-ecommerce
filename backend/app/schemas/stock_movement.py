@@ -3,9 +3,8 @@ from datetime import datetime
 from typing import Literal
 
 
-# ADD STOCK MOVEMENT
+# CREATE
 class StockMovementCreate(BaseModel):
-
     inventory_id: int
     supplier_id: int | None = None
     movement_type: Literal[
@@ -18,10 +17,30 @@ class StockMovementCreate(BaseModel):
     note: str | None = None
 
 
+# NESTED RESPONSE
+class StockMovementWarehouseResponse(BaseModel):
+    
+    name: str
 
-# OUTPUT STOCK MOVMENT
+    model_config = {"from_attributes": True}
+
+
+class StockMovementInventoryResponse(BaseModel):
+
+    warehouse: StockMovementWarehouseResponse
+
+    model_config = {"from_attributes": True}
+
+
+class StockMovementSupplierResponse(BaseModel):
+
+    name: str
+
+    model_config = {"from_attributes": True}
+
+
+# OUTPUT
 class StockMovementResponse(BaseModel):
-
     id: int
     inventory_id: int
     supplier_id: int | None
@@ -30,4 +49,7 @@ class StockMovementResponse(BaseModel):
     note: str | None
     created_at: datetime
 
-    model_config = {"from_attributes" : True}
+    inventory: StockMovementInventoryResponse
+    supplier: StockMovementSupplierResponse | None = None
+
+    model_config = {"from_attributes": True}
