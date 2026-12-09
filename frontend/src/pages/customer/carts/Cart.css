@@ -1,11 +1,20 @@
 
+/* =========================================
+   CART PAGE
+========================================= */
+
 .cart-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
   min-height: 100%;
   padding: 36px 24px 64px;
   background: #f8fafc;
 }
 
 .cart-container {
+  flex: 1;
   width: 100%;
   max-width: 1160px;
   margin: 0 auto;
