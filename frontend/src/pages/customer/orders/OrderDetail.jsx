@@ -73,18 +73,15 @@ function OrderDetail() {
     fetchOrderData();
   }, [fetchOrderData]);
 
-  const handleCancelOrder = async () => {
-    const confirmed = window.confirm(
-      'Are you sure you want to cancel this order?'
-    );
-
-    if (!confirmed) return;
-
+  // Confirm and execute order cancellation
+  const confirmCancelOrder = async () => {
     setIsCancelling(true);
 
     try {
       await orderService.cancelOrder(id);
+
       toast.success('Order cancelled successfully.');
+
       await fetchOrderData();
     } catch (error) {
       toast.error(
@@ -95,6 +92,69 @@ function OrderDetail() {
     }
   };
 
+  // Show confirmation toast before cancelling
+  const handleCancelOrder = () => {
+    toast(
+      (t) => (
+        <div style={{ width: '300px' }}>
+          <strong style={{ display: 'block', marginBottom: '8px' }}>
+            Cancel this order?
+          </strong>
+
+          <p style={{ fontSize: '13px', marginBottom: '16px' }}>
+            Are you sure you want to cancel this order?
+          </p>
+
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '8px',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => toast.dismiss(t.id)}
+              style={{
+                padding: '8px 12px',
+                border: '1px solid #e2e8f0',
+                borderRadius: '6px',
+                background: '#ffffff',
+                color: '#475569',
+                cursor: 'pointer',
+              }}
+            >
+              Keep Order
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                toast.dismiss(t.id);
+                confirmCancelOrder();
+              }}
+              style={{
+                padding: '8px 12px',
+                border: 'none',
+                borderRadius: '6px',
+                background: '#dc2626',
+                color: '#ffffff',
+                cursor: 'pointer',
+              }}
+            >
+              Confirm Cancellation
+            </button>
+          </div>
+        </div>
+      ),
+      {
+        duration: Infinity,
+        position: 'top-center',
+      }
+    );
+  };
+
+  // Retry payment
   const handlePayAgain = async () => {
     setIsPaying(true);
 
@@ -153,6 +213,7 @@ function OrderDetail() {
           </span>
         </div>
 
+        {/* Products */}
         <section className="order-detail-section">
           <h2>Products</h2>
 
@@ -175,24 +236,39 @@ function OrderDetail() {
           </div>
         </section>
 
+        {/* Shipping Information and Order Summary */}
         <div className="order-detail-grid">
           <section className="order-detail-section">
             <h2>Shipping Information</h2>
 
             <div className="order-info-list">
-              <p><strong>Recipient:</strong> {order.recipient_name}</p>
-              <p><strong>Phone:</strong> {order.recipient_phone}</p>
+              <p>
+                <strong>Recipient:</strong> {order.recipient_name}
+              </p>
+
+              <p>
+                <strong>Phone:</strong> {order.recipient_phone}
+              </p>
+
               <p>
                 <strong>Province:</strong> {order.shipping_province}
               </p>
+
               <p>
                 <strong>District:</strong> {order.shipping_district}
               </p>
-              <p><strong>Ward:</strong> {order.shipping_ward}</p>
+
+              <p>
+                <strong>Ward:</strong> {order.shipping_ward}
+              </p>
+
               <p>
                 <strong>Address:</strong> {order.shipping_address}
               </p>
-              <p><strong>Note:</strong> {order.note || 'No note'}</p>
+
+              <p>
+                <strong>Note:</strong> {order.note || 'No note'}
+              </p>
             </div>
           </section>
 
@@ -225,6 +301,7 @@ function OrderDetail() {
           </section>
         </div>
 
+        {/* Shipment Information */}
         <section className="order-detail-section">
           <h2>Shipment Information</h2>
 
@@ -276,6 +353,7 @@ function OrderDetail() {
           )}
         </section>
 
+        {/* Order Status History */}
         <section className="order-detail-section">
           <h2>Order Status History</h2>
 
@@ -300,6 +378,7 @@ function OrderDetail() {
           )}
         </section>
 
+        {/* Actions */}
         <div className="order-detail-actions">
           <Link to="/orders" className="order-back-button">
             Back to My Orders
