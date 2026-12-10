@@ -64,7 +64,7 @@ function Register() {
 
     return (
         <div className="auth-page">
-            <div className="auth-container">
+            <div className="auth-container register-container">
                 <div className="auth-brand">
                     <div className="brand-icon">CS</div>
                     <h1>COMPUTER<span>STORE</span></h1>
@@ -77,10 +77,14 @@ function Register() {
                         <p>Join Computer Store and start shopping.</p>
                     </div>
 
-                    <form onSubmit={handleSubmit}>
+                    <form
+                        className="register-form"
+                        onSubmit={handleSubmit}
+                    >
                         <div className="auth-field">
                             <label>Full name</label>
                             <input
+                                type="text"
                                 name="full_name"
                                 value={formData.full_name}
                                 onChange={handleChange}
@@ -93,6 +97,7 @@ function Register() {
                         <div className="auth-field">
                             <label>Username</label>
                             <input
+                                type="text"
                                 name="username"
                                 value={formData.username}
                                 onChange={handleChange}
@@ -116,7 +121,9 @@ function Register() {
                         </div>
 
                         <div className="auth-field">
-                            <label>Phone number <span>(Optional)</span></label>
+                            <label>
+                                Phone number <span>(Optional)</span>
+                            </label>
                             <input
                                 type="tel"
                                 name="phone"
