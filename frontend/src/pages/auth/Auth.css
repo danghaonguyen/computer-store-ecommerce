@@ -1,7 +1,15 @@
 
+/* =========================================
+   GLOBAL
+========================================= */
+
 * {
     box-sizing: border-box;
 }
+
+/* =========================================
+   AUTH PAGE - SHARED
+========================================= */
 
 .auth-page {
     min-height: 100vh;
@@ -19,6 +27,10 @@
     width: 100%;
     max-width: 440px;
 }
+
+/* =========================================
+   BRAND
+========================================= */
 
 .auth-brand {
     text-align: center;
@@ -54,6 +66,10 @@
     margin-top: 9px;
 }
 
+/* =========================================
+   AUTH CARD - SHARED
+========================================= */
+
 .auth-card {
     background: #111827;
     border: 1px solid #263449;
@@ -76,6 +92,10 @@
     font-size: 14px;
     margin: 0;
 }
+
+/* =========================================
+   FORM FIELDS - SHARED
+========================================= */
 
 .auth-field {
     margin-bottom: 19px;
@@ -116,6 +136,10 @@
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 
+/* =========================================
+   SUBMIT BUTTON - SHARED
+========================================= */
+
 .auth-submit {
     width: 100%;
     height: 47px;
@@ -141,6 +165,10 @@
     transform: none;
 }
 
+/* =========================================
+   AUTH SWITCH - SHARED
+========================================= */
+
 .auth-switch {
     text-align: center;
     color: #94a3b8;
@@ -158,6 +186,10 @@
     color: #93c5fd;
 }
 
+/* =========================================
+   FOOTER - SHARED
+========================================= */
+
 .auth-footer {
     text-align: center;
     font-size: 12px;
@@ -165,9 +197,42 @@
     margin-top: 24px;
 }
 
-.register-card {
-    max-width: 100%;
+/* =========================================
+   REGISTER PAGE
+========================================= */
+
+.register-container {
+    max-width: 760px;
 }
+
+.register-card {
+    width: 100%;
+    max-width: 100%;
+    padding: 32px;
+}
+
+/* Two-column form */
+
+.register-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 0;
+}
+
+.register-form .auth-field {
+    min-width: 0;
+    margin-bottom: 20px;
+}
+
+.register-form .auth-submit {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+}
+
+/* =========================================
+   ROLE OPTIONS
+========================================= */
 
 .role-options {
     margin-top: 22px;
@@ -197,9 +262,9 @@
     border-color: #3b82f6;
 }
 
-
-
-/* ROLE SELECTION MODAL */
+/* =========================================
+   ROLE SELECTION MODAL
+========================================= */
 
 .role-modal-overlay {
     position: fixed;
@@ -348,9 +413,18 @@
     font-size: 12px;
 }
 
+/* =========================================
+   ANIMATIONS
+========================================= */
+
 @keyframes roleFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes roleSlideUp {
@@ -358,26 +432,45 @@
         opacity: 0;
         transform: translateY(15px) scale(0.97);
     }
+
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
     }
 }
 
-@media (max-width: 480px) {
-    .role-modal {
-        padding: 25px 19px;
-    }
+/* =========================================
+   RESPONSIVE - TABLET
+========================================= */
 
-    .role-modal h2 {
-        font-size: 22px;
-    }
-
-    .role-card {
-        padding: 12px;
+@media (max-width: 760px) {
+    .register-container {
+        max-width: 600px;
     }
 }
 
+/* =========================================
+   RESPONSIVE - MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+    .register-container {
+        max-width: 440px;
+    }
+
+    .register-card {
+        padding: 24px 19px;
+    }
+
+    .register-form {
+        grid-template-columns: 1fr;
+        column-gap: 0;
+    }
+
+    .register-form .auth-submit {
+        grid-column: auto;
+    }
+}
 
 @media (max-width: 480px) {
     .auth-page {
@@ -390,5 +483,17 @@
 
     .auth-heading h2 {
         font-size: 22px;
+    }
+
+    .role-modal {
+        padding: 25px 19px;
+    }
+
+    .role-modal h2 {
+        font-size: 22px;
+    }
+
+    .role-card {
+        padding: 12px;
     }
 }
