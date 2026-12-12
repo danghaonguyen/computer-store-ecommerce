@@ -26,8 +26,13 @@ function Cart() {
 
   const items = cart?.items || [];
 
-  const formatPrice = (price) =>
-    `$${Number(price || 0).toFixed(2)}`;
+  const formatPrice = (price) => {
+    if (price === null || price === undefined) {
+      return 'Chưa cập nhật';
+    }
+
+    return `${Number(price).toLocaleString('vi-VN')} đ`;
+  };
 
   const totalQuantity = items.reduce(
     (total, item) => total + Number(item.quantity || 0),
@@ -47,7 +52,7 @@ function Cart() {
       <div className="cart-page">
         <div className="cart-loading">
           <div className="cart-spinner" />
-          <p>Loading your cart...</p>
+          <p>Đang tải giỏ hàng...</p>
         </div>
       </div>
     );
@@ -57,24 +62,24 @@ function Cart() {
     <div className="cart-page">
       <div className="cart-container">
         <div className="cart-breadcrumb">
-          <Link to="/">Home</Link>
+          <Link to="/">Trang chủ</Link>
           <span>/</span>
-          <span>Shopping Cart</span>
+          <span>Giỏ hàng</span>
         </div>
 
         <div className="cart-heading">
           <div>
-            <span className="cart-eyebrow">YOUR SHOPPING</span>
-            <h1>Shopping Cart</h1>
+            <span className="cart-eyebrow">MUA SẮM CỦA BẠN</span>
+            <h1>Giỏ hàng</h1>
             <p>
-              Review your items and proceed to checkout when you're ready.
+              Kiểm tra các sản phẩm trong giỏ hàng và tiến hành thanh toán khi bạn sẵn sàng.
             </p>
           </div>
 
           <div className="cart-heading-count">
             <ShoppingBag size={19} />
             <span>
-              {totalQuantity} {totalQuantity === 1 ? 'item' : 'items'}
+              {totalQuantity} sản phẩm
             </span>
           </div>
         </div>
@@ -85,14 +90,14 @@ function Cart() {
               <ShoppingBag size={38} strokeWidth={1.5} />
             </div>
 
-            <h2>Your cart is empty</h2>
+            <h2>Giỏ hàng đang trống</h2>
             <p>
-              Looks like you haven't added anything to your cart yet.
-              Explore our products and find something you like.
+              Bạn chưa thêm sản phẩm nào vào giỏ hàng.
+              Hãy khám phá các sản phẩm và tìm cho mình món đồ yêu thích nhé.
             </p>
 
             <Link to="/products" className="cart-continue-button">
-              Continue Shopping
+              Tiếp tục mua sắm
               <ArrowRight size={17} />
             </Link>
           </div>
@@ -100,8 +105,8 @@ function Cart() {
           <div className="cart-layout">
             <section className="cart-items-section">
               <div className="cart-section-heading">
-                <h2>Cart Items</h2>
-                <span>{items.length} products</span>
+                <h2>Sản phẩm trong giỏ hàng</h2>
+                <span>{items.length} sản phẩm</span>
               </div>
 
               <div className="cart-items">
@@ -124,7 +129,7 @@ function Cart() {
                                 productImage.alt_text ||
                                 product?.name ||
                                 variant?.variant_name ||
-                                'Product'
+                                'Sản phẩm'
                               }
                               onError={(event) => {
                                 event.currentTarget.style.display = 'none';
@@ -151,15 +156,15 @@ function Cart() {
 
                         <div className="cart-item-info">
                           <h3>
-                            {variant?.variant_name || 'Product variant'}
+                            {variant?.variant_name || 'Phiên bản sản phẩm'}
                           </h3>
 
                           <p className="cart-item-sku">
-                            SKU: {variant?.sku || 'N/A'}
+                            Mã SKU: {variant?.sku || 'Không có'}
                           </p>
 
                           <p className="cart-item-unit-price">
-                            Unit price: {formatPrice(variant?.price)}
+                            Đơn giá: {formatPrice(variant?.price)}
                           </p>
                         </div>
                       </div>
@@ -172,7 +177,7 @@ function Cart() {
                               updateCartItem(item.id, item.quantity - 1)
                             }
                             disabled={item.quantity <= 1}
-                            aria-label="Decrease quantity"
+                            aria-label="Giảm số lượng"
                           >
                             <Minus size={14} />
                           </button>
@@ -184,7 +189,7 @@ function Cart() {
                             onClick={() =>
                               updateCartItem(item.id, item.quantity + 1)
                             }
-                            aria-label="Increase quantity"
+                            aria-label="Tăng số lượng"
                           >
                             <Plus size={14} />
                           </button>
@@ -200,8 +205,8 @@ function Cart() {
                           type="button"
                           className="cart-item-remove"
                           onClick={() => removeCartItem(item.id)}
-                          aria-label="Remove item"
-                          title="Remove item"
+                          aria-label="Xóa sản phẩm"
+                          title="Xóa sản phẩm"
                         >
                           <Trash2 size={17} />
                         </button>
@@ -213,26 +218,26 @@ function Cart() {
 
               <Link to="/products" className="cart-back-to-shop">
                 <ArrowRight size={16} />
-                Continue shopping
+                Tiếp tục mua sắm
               </Link>
             </section>
 
             <aside className="cart-summary">
               <div className="cart-summary-heading">
-                <h2>Order Summary</h2>
-                <span>{totalQuantity} items</span>
+                <h2>Tóm tắt đơn hàng</h2>
+                <span>{totalQuantity} sản phẩm</span>
               </div>
 
               <div className="cart-summary-details">
                 <div className="cart-summary-row">
-                  <span>Subtotal</span>
+                  <span>Tạm tính</span>
                   <strong>{formatPrice(subtotal)}</strong>
                 </div>
 
                 <div className="cart-summary-row">
-                  <span>Shipping</span>
+                  <span>Phí vận chuyển</span>
                   <span className="cart-shipping-note">
-                    Calculated at checkout
+                    Tính khi thanh toán
                   </span>
                 </div>
               </div>
@@ -240,23 +245,22 @@ function Cart() {
               <div className="cart-summary-divider" />
 
               <div className="cart-summary-total">
-                <span>Total</span>
+                <span>Tổng cộng</span>
                 <strong>{formatPrice(subtotal)}</strong>
               </div>
 
               <p className="cart-summary-note">
-                Shipping fees and other charges, if applicable, will be
-                calculated during checkout.
+                Phí vận chuyển và các khoản phụ phí khác (nếu có) sẽ được tính trong quá trình thanh toán.
               </p>
 
               <Link to="/checkout" className="cart-checkout-button">
-                Proceed to Checkout
+                Tiến hành thanh toán
                 <ArrowRight size={18} />
               </Link>
 
               <div className="cart-secure-note">
                 <span>🔒</span>
-                Secure checkout
+                Thanh toán an toàn
               </div>
             </aside>
           </div>
