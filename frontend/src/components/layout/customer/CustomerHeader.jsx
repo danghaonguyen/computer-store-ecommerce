@@ -79,7 +79,7 @@ function CustomerHeader() {
     user?.username ||
     user?.full_name ||
     user?.email ||
-    'My Account';
+    'Tài khoản của tôi';
 
   // Close catalog dropdown
   const closeCatalogDropdown = () => {
@@ -139,7 +139,7 @@ function CustomerHeader() {
             className="nav-link"
             onClick={closeCatalogDropdown}
           >
-            Home
+            Trang chủ
           </Link>
 
           {/* Products */}
@@ -148,7 +148,7 @@ function CustomerHeader() {
             className="nav-link"
             onClick={closeCatalogDropdown}
           >
-            Products
+            Sản phẩm
           </Link>
 
           {/* Categories */}
@@ -162,7 +162,7 @@ function CustomerHeader() {
               onClick={() => toggleDropdown('categories')}
               aria-expanded={activeDropdown === 'categories'}
             >
-              Categories
+              Danh mục
 
               <ChevronDown
                 size={15}
@@ -232,7 +232,7 @@ function CustomerHeader() {
                   })
                 ) : (
                   <span className="catalog-empty">
-                    No categories available.
+                    Chưa có danh mục nào.
                   </span>
                 )}
 
@@ -251,7 +251,7 @@ function CustomerHeader() {
               onClick={() => toggleDropdown('brands')}
               aria-expanded={activeDropdown === 'brands'}
             >
-              Brands
+              Thương hiệu
 
               <ChevronDown
                 size={15}
@@ -268,7 +268,7 @@ function CustomerHeader() {
                   to="/products"
                   onClick={closeCatalogDropdown}
                 >
-                  All Brands
+                  Tất cả thương hiệu
                 </Link>
 
                 {brands.length > 0 ? (
@@ -285,7 +285,7 @@ function CustomerHeader() {
                   ))
                 ) : (
                   <span className="catalog-empty">
-                    No brands available.
+                    Chưa có thương hiệu nào.
                   </span>
                 )}
 
@@ -304,7 +304,7 @@ function CustomerHeader() {
               <button
                 type="button"
                 className="cart-button"
-                aria-label="Shopping cart"
+                aria-label="Giỏ hàng"
                 onClick={() => navigate('/cart')}
               >
                 <ShoppingCart size={20} />
@@ -314,7 +314,7 @@ function CustomerHeader() {
               <button
                 type="button"
                 className="notification-button"
-                aria-label="Notifications"
+                aria-label="Thông báo"
                 onClick={() => navigate('/notifications')}
               >
                 <Bell size={20} />
@@ -369,7 +369,7 @@ function CustomerHeader() {
                       <div className="dropdown-user-info">
                         <strong>{username}</strong>
                         <span>
-                          {user?.email || 'Welcome back!'}
+                          {user?.email || 'Chào mừng bạn trở lại!'}
                         </span>
                       </div>
 
@@ -384,7 +384,7 @@ function CustomerHeader() {
                         }}
                       >
                         <UserRound size={17} />
-                        My Profile
+                        Hồ sơ cá nhân
                       </button>
 
                       {/* Orders */}
@@ -396,7 +396,7 @@ function CustomerHeader() {
                         }}
                       >
                         <Package size={17} />
-                        My Orders
+                        Đơn hàng của tôi
                       </button>
 
                       {/* Wishlist */}
@@ -408,7 +408,7 @@ function CustomerHeader() {
                         }}
                       >
                         <Heart size={17} />
-                        My Wishlist
+                        Sản phẩm yêu thích
                       </button>
 
                       {/* Reviews */}
@@ -420,7 +420,7 @@ function CustomerHeader() {
                         }}
                       >
                         <Star size={17} />
-                        My Reviews
+                        Đánh giá của tôi
                       </button>
 
                       <div className="dropdown-divider" />
@@ -432,7 +432,7 @@ function CustomerHeader() {
                         onClick={handleLogout}
                       >
                         <LogOut size={17} />
-                        Logout
+                        Đăng xuất
                       </button>
 
                     </div>
@@ -445,11 +445,11 @@ function CustomerHeader() {
             <div className="auth-actions">
 
               <Link to="/login" className="login-button">
-                Login
+                Đăng nhập
               </Link>
 
               <Link to="/register" className="register-button">
-                Register
+                Đăng ký
               </Link>
 
             </div>
