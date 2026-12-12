@@ -8,6 +8,7 @@
   padding: 36px 24px 64px;
   background: #f8fafc;
   color: #1e293b;
+  font-family: 'Be Vietnam Pro', sans-serif;
 }
 
 .orders-container {
@@ -16,7 +17,9 @@
   margin: 0 auto;
 }
 
-/* HEADER */
+/* =========================================
+   HEADER
+========================================= */
 
 .orders-header {
   display: flex;
@@ -32,12 +35,15 @@
   font-size: 28px;
   font-weight: 750;
   letter-spacing: -0.5px;
+  line-height: 1.4;
 }
 
 .orders-header p {
   margin: 0;
   color: #64748b;
   font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
 }
 
 .orders-shopping-button {
@@ -54,9 +60,7 @@
   font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .orders-shopping-button:hover {
@@ -87,19 +91,17 @@
   border-radius: 8px;
   background: #ffffff;
   color: #94a3b8;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .orders-search:focus-within,
-.orders-filter:focus-within {
+.orders-filter:focus-within,
+.orders-filter.dropdown-open {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
 }
 
-.orders-search input,
-.orders-filter select {
+.orders-search input {
   width: 100%;
   min-width: 0;
   height: 100%;
@@ -116,18 +118,173 @@
   color: #94a3b8;
 }
 
-.orders-filter select {
-  cursor: pointer;
-}
-
-.orders-product-filter {
-  min-width: 0;
-}
-
 .orders-result-info {
   margin-bottom: 14px;
   color: #64748b;
   font-size: 12px;
+  font-weight: 500;
+}
+
+/* =========================================
+   CUSTOM DROPDOWN
+========================================= */
+
+.custom-dropdown {
+  position: relative;
+  z-index: 10;
+  cursor: pointer;
+}
+
+.custom-dropdown.dropdown-open {
+  z-index: 100;
+}
+
+.dropdown-leading-icon {
+  flex-shrink: 0;
+  color: #94a3b8;
+  transition: color 0.2s ease;
+}
+
+.custom-dropdown.dropdown-open .dropdown-leading-icon {
+  color: #2563eb;
+}
+
+/* Dropdown trigger */
+
+.dropdown-trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdown-trigger > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdown-placeholder {
+  color: #64748b;
+}
+
+.dropdown-chevron {
+  flex-shrink: 0;
+  color: #94a3b8;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-open .dropdown-chevron {
+  color: #2563eb;
+  transform: rotate(180deg);
+}
+
+/* Dropdown menu */
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 0;
+  z-index: 200;
+  width: 100%;
+  min-width: 190px;
+  max-height: 280px;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow:
+    0 10px 25px rgba(15, 23, 42, 0.10),
+    0 3px 8px rgba(15, 23, 42, 0.04);
+  animation: dropdownFadeIn 0.16s ease-out;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.dropdown-menu::-webkit-scrollbar {
+  width: 5px;
+}
+
+.dropdown-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dropdown-menu::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #cbd5e1;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Dropdown option */
+
+.dropdown-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 9px 11px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #475569;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dropdown-option:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.dropdown-option.selected {
+  background: #eff6ff;
+  color: #2563eb;
+  font-weight: 650;
+}
+
+.dropdown-option.selected:hover {
+  background: #dbeafe;
+}
+
+.dropdown-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dropdown-check {
+  flex-shrink: 0;
+  color: #2563eb;
 }
 
 /* =========================================
@@ -150,10 +307,7 @@
   border-radius: 12px;
   background: #ffffff;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .order-card:hover {
@@ -162,7 +316,9 @@
   transform: translateY(-1px);
 }
 
-/* CARD HEADER */
+/* =========================================
+   CARD HEADER
+========================================= */
 
 .order-card-header {
   display: flex;
@@ -204,7 +360,7 @@
   background: #f1f5f9;
   color: #475569;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 650;
   white-space: nowrap;
 }
 
@@ -275,7 +431,7 @@
   color: #334155;
   font-size: 13px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
@@ -319,6 +475,7 @@
   color: #334155;
   font-size: 13px;
   font-weight: 650;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
@@ -371,12 +528,15 @@
   color: #1e293b;
   font-size: 20px;
   font-weight: 700;
+  line-height: 1.5;
 }
 
 .orders-empty p {
   margin: 0 0 24px;
   color: #64748b;
   font-size: 14px;
+  font-weight: 400;
+  line-height: 1.7;
 }
 
 .orders-empty a,
@@ -419,6 +579,8 @@
   padding: 60px 20px;
   color: #64748b;
   font-size: 14px;
+  font-weight: 500;
+  font-family: 'Be Vietnam Pro', sans-serif;
 }
 
 /* =========================================
@@ -454,10 +616,7 @@
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .orders-pagination .pagination-number {
@@ -576,6 +735,10 @@
     height: 43px;
   }
 
+  .dropdown-menu {
+    max-height: 240px;
+  }
+
   .orders-result-info {
     margin-bottom: 12px;
   }
@@ -642,4 +805,3 @@
     height: 34px;
   }
 }
-  

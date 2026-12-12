@@ -9,20 +9,40 @@ import { getOrderShipment } from '../../../services/customer/shipmentService';
 import './OrderDetail.css';
 
 function formatPrice(price) {
-  return `$${Number(price || 0).toFixed(2)}`;
+  return `${Number(price || 0).toLocaleString('vi-VN')}đ`;
 }
 
 function formatDate(date) {
-  if (!date) return 'Not available';
+  if (!date) return 'Chưa có thông tin';
 
   return new Date(date).toLocaleString('vi-VN');
 }
 
 function formatStatus(status) {
-  return status
-    ?.replaceAll('_', ' ')
-    .toLowerCase()
-    .replace(/\b\w/g, (char) => char.toUpperCase());
+  if (!status) return 'Chưa xác định';
+
+  const statusLabels = {
+    PENDING: 'Chờ xử lý',
+    CONFIRMED: 'Đã xác nhận',
+    PROCESSING: 'Đang xử lý',
+    SHIPPED: 'Đang giao hàng',
+    DELIVERED: 'Đã giao hàng',
+    COMPLETED: 'Hoàn thành',
+    CANCELLED: 'Đã hủy',
+    FAILED: 'Thất bại',
+    REFUNDED: 'Đã hoàn tiền',
+    PAID: 'Đã thanh toán',
+    UNPAID: 'Chưa thanh toán',
+    WAITING: 'Đang chờ',
+    PICKED_UP: 'Đã lấy hàng',
+    IN_TRANSIT: 'Đang vận chuyển',
+    OUT_FOR_DELIVERY: 'Đang giao đến bạn',
+    RETURNED: 'Đã hoàn hàng',
+  };
+
+  return statusLabels[status] ||
+    status.replaceAll('_', ' ').toLowerCase()
+      .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 function OrderDetail() {
@@ -49,7 +69,9 @@ function OrderDetail() {
       ]);
 
       if (historyResult.status === 'fulfilled') {
-        setHistory(historyResult.value);
+        setHistory(
+          Array.isArray(historyResult.value) ? historyResult.value : []
+        );
       } else {
         setHistory([]);
       }
@@ -61,7 +83,8 @@ function OrderDetail() {
       }
     } catch (error) {
       toast.error(
-        error.response?.data?.detail || 'Unable to load order details.'
+        error.response?.data?.detail ||
+          'Không thể tải thông tin chi tiết đơn hàng.'
       );
       setOrder(null);
     } finally {
@@ -73,36 +96,37 @@ function OrderDetail() {
     fetchOrderData();
   }, [fetchOrderData]);
 
-  // Confirm and execute order cancellation
+  // Xác nhận và thực hiện hủy đơn hàng
   const confirmCancelOrder = async () => {
     setIsCancelling(true);
 
     try {
       await orderService.cancelOrder(id);
 
-      toast.success('Order cancelled successfully.');
+      toast.success('Hủy đơn hàng thành công!');
 
       await fetchOrderData();
     } catch (error) {
       toast.error(
-        error.response?.data?.detail || 'Unable to cancel this order.'
+        error.response?.data?.detail ||
+          'Không thể hủy đơn hàng này.'
       );
     } finally {
       setIsCancelling(false);
     }
   };
 
-  // Show confirmation toast before cancelling
+  // Hiển thị thông báo xác nhận trước khi hủy đơn hàng
   const handleCancelOrder = () => {
     toast(
       (t) => (
         <div style={{ width: '300px' }}>
           <strong style={{ display: 'block', marginBottom: '8px' }}>
-            Cancel this order?
+            Xác nhận hủy đơn hàng?
           </strong>
 
           <p style={{ fontSize: '13px', marginBottom: '16px' }}>
-            Are you sure you want to cancel this order?
+            Bạn có chắc chắn muốn hủy đơn hàng này không?
           </p>
 
           <div
@@ -124,7 +148,7 @@ function OrderDetail() {
                 cursor: 'pointer',
               }}
             >
-              Keep Order
+              Giữ đơn hàng
             </button>
 
             <button
@@ -142,7 +166,7 @@ function OrderDetail() {
                 cursor: 'pointer',
               }}
             >
-              Confirm Cancellation
+              Xác nhận hủy
             </button>
           </div>
         </div>
@@ -154,7 +178,7 @@ function OrderDetail() {
     );
   };
 
-  // Retry payment
+  // Thanh toán lại đơn hàng
   const handlePayAgain = async () => {
     setIsPaying(true);
 
@@ -169,7 +193,8 @@ function OrderDetail() {
       window.location.href = paymentData.payment_url;
     } catch (error) {
       toast.error(
-        error.response?.data?.detail || 'Unable to create payment.'
+        error.response?.data?.detail ||
+          'Không thể tạo yêu cầu thanh toán.'
       );
     } finally {
       setIsPaying(false);
@@ -177,14 +202,18 @@ function OrderDetail() {
   };
 
   if (isLoading) {
-    return <div className="order-detail-loading">Loading order...</div>;
+    return (
+      <div className="order-detail-loading">
+        Đang tải thông tin đơn hàng...
+      </div>
+    );
   }
 
   if (!order) {
     return (
       <div className="order-detail-empty">
-        <h2>Order not found</h2>
-        <Link to="/orders">Back to My Orders</Link>
+        <h2>Không tìm thấy đơn hàng</h2>
+        <Link to="/orders">Quay lại danh sách đơn hàng</Link>
       </div>
     );
   }
@@ -192,18 +221,20 @@ function OrderDetail() {
   return (
     <div className="order-detail-page">
       <div className="order-detail-container">
+        {/* Breadcrumb */}
         <div className="order-detail-breadcrumb">
-          <Link to="/">Home</Link>
+          <Link to="/">Trang chủ</Link>
           <span>/</span>
-          <Link to="/orders">My Orders</Link>
+          <Link to="/orders">Đơn hàng của tôi</Link>
           <span>/</span>
-          <span>Order Details</span>
+          <span>Chi tiết đơn hàng</span>
         </div>
 
+        {/* Header */}
         <div className="order-detail-header">
           <div>
-            <h1>Order Details</h1>
-            <p>Order #{order.order_number}</p>
+            <h1>Chi tiết đơn hàng</h1>
+            <p>Mã đơn hàng: #{order.order_number}</p>
           </div>
 
           <span
@@ -215,7 +246,7 @@ function OrderDetail() {
 
         {/* Products */}
         <section className="order-detail-section">
-          <h2>Products</h2>
+          <h2>Sản phẩm đã đặt</h2>
 
           <div className="order-items">
             {order.items?.map((item) => (
@@ -223,12 +254,12 @@ function OrderDetail() {
                 <div className="order-item-info">
                   <h3>{item.product_name}</h3>
                   <p>{item.variant_name}</p>
-                  <span>SKU: {item.sku}</span>
-                  <span>Quantity: {item.quantity}</span>
+                  <span>Mã SKU: {item.sku}</span>
+                  <span>Số lượng: {item.quantity}</span>
                 </div>
 
                 <div className="order-item-price">
-                  <span>{formatPrice(item.unit_price)} / item</span>
+                  <span>{formatPrice(item.unit_price)} / sản phẩm</span>
                   <strong>{formatPrice(item.subtotal)}</strong>
                 </div>
               </div>
@@ -239,123 +270,123 @@ function OrderDetail() {
         {/* Shipping Information and Order Summary */}
         <div className="order-detail-grid">
           <section className="order-detail-section">
-            <h2>Shipping Information</h2>
+            <h2>Thông tin nhận hàng</h2>
 
             <div className="order-info-list">
               <p>
-                <strong>Recipient:</strong> {order.recipient_name}
+                <strong>Người nhận:</strong> {order.recipient_name}
               </p>
 
               <p>
-                <strong>Phone:</strong> {order.recipient_phone}
+                <strong>Số điện thoại:</strong> {order.recipient_phone}
               </p>
 
               <p>
-                <strong>Province:</strong> {order.shipping_province}
+                <strong>Tỉnh / Thành phố:</strong> {order.shipping_province}
               </p>
 
               <p>
-                <strong>District:</strong> {order.shipping_district}
+                <strong>Quận / Huyện:</strong> {order.shipping_district}
               </p>
 
               <p>
-                <strong>Ward:</strong> {order.shipping_ward}
+                <strong>Phường / Xã:</strong> {order.shipping_ward}
               </p>
 
               <p>
-                <strong>Address:</strong> {order.shipping_address}
+                <strong>Địa chỉ:</strong> {order.shipping_address}
               </p>
 
               <p>
-                <strong>Note:</strong> {order.note || 'No note'}
+                <strong>Ghi chú:</strong> {order.note || 'Không có ghi chú'}
               </p>
             </div>
           </section>
 
           <section className="order-detail-section">
-            <h2>Order Summary</h2>
+            <h2>Tổng quan đơn hàng</h2>
 
             <div className="order-summary-row">
-              <span>Subtotal</span>
+              <span>Tạm tính</span>
               <strong>{formatPrice(order.subtotal)}</strong>
             </div>
 
             <div className="order-summary-row">
-              <span>Shipping Fee</span>
+              <span>Phí vận chuyển</span>
               <strong>{formatPrice(order.shipping_fee)}</strong>
             </div>
 
             <div className="order-summary-row">
-              <span>Discount</span>
+              <span>Giảm giá</span>
               <strong>-{formatPrice(order.discount_amount)}</strong>
             </div>
 
             <div className="order-summary-total">
-              <span>Total</span>
+              <span>Tổng thanh toán</span>
               <strong>{formatPrice(order.total_amount)}</strong>
             </div>
 
             <p className="order-created-date">
-              Created: {formatDate(order.created_at)}
+              Ngày đặt hàng: {formatDate(order.created_at)}
             </p>
           </section>
         </div>
 
         {/* Shipment Information */}
         <section className="order-detail-section">
-          <h2>Shipment Information</h2>
+          <h2>Thông tin vận chuyển</h2>
 
           {shipment ? (
             <div className="order-info-list shipment-info-grid">
               <p>
-                <strong>Shipping Provider:</strong>{' '}
-                {shipment.shipping_provider || 'Not assigned'}
+                <strong>Đơn vị vận chuyển:</strong>{' '}
+                {shipment.shipping_provider || 'Chưa được phân công'}
               </p>
 
               <p>
-                <strong>Tracking Number:</strong>{' '}
-                {shipment.tracking_number || 'Not available'}
+                <strong>Mã vận đơn:</strong>{' '}
+                {shipment.tracking_number || 'Chưa có thông tin'}
               </p>
 
               <p>
-                <strong>Shipping Status:</strong>{' '}
+                <strong>Trạng thái vận chuyển:</strong>{' '}
                 {formatStatus(shipment.shipping_status)}
               </p>
 
               <p>
-                <strong>Shipping Fee:</strong>{' '}
+                <strong>Phí vận chuyển:</strong>{' '}
                 {formatPrice(shipment.shipping_fee)}
               </p>
 
               <p>
-                <strong>Shipped At:</strong>{' '}
+                <strong>Ngày gửi hàng:</strong>{' '}
                 {formatDate(shipment.shipped_at)}
               </p>
 
               <p>
-                <strong>Delivered At:</strong>{' '}
+                <strong>Ngày giao hàng:</strong>{' '}
                 {formatDate(shipment.delivered_at)}
               </p>
 
               <p>
-                <strong>Shipment Note:</strong>{' '}
-                {shipment.note || 'No note'}
+                <strong>Ghi chú vận chuyển:</strong>{' '}
+                {shipment.note || 'Không có ghi chú'}
               </p>
 
               <Link to={`/shipment/${shipment.id}`}>
-                View Shipment Details
+                Xem chi tiết vận chuyển
               </Link>
             </div>
           ) : (
             <p className="order-no-shipment">
-              Shipment information is not available yet.
+              Thông tin vận chuyển hiện chưa có.
             </p>
           )}
         </section>
 
         {/* Order Status History */}
         <section className="order-detail-section">
-          <h2>Order Status History</h2>
+          <h2>Lịch sử trạng thái đơn hàng</h2>
 
           {history.length > 0 ? (
             <div className="order-history-list">
@@ -365,7 +396,7 @@ function OrderDetail() {
 
                   <div>
                     <strong>{formatStatus(item.status)}</strong>
-                    <p>{item.note || 'Status updated'}</p>
+                    <p>{item.note || 'Trạng thái đơn hàng được cập nhật'}</p>
                     <span>{formatDate(item.created_at)}</span>
                   </div>
                 </div>
@@ -373,7 +404,7 @@ function OrderDetail() {
             </div>
           ) : (
             <p className="order-no-shipment">
-              No status history available.
+              Chưa có lịch sử cập nhật trạng thái đơn hàng.
             </p>
           )}
         </section>
@@ -381,7 +412,7 @@ function OrderDetail() {
         {/* Actions */}
         <div className="order-detail-actions">
           <Link to="/orders" className="order-back-button">
-            Back to My Orders
+            Quay lại đơn hàng
           </Link>
 
           {order.status === 'PENDING' &&
@@ -392,7 +423,7 @@ function OrderDetail() {
                 onClick={handlePayAgain}
                 disabled={isPaying}
               >
-                {isPaying ? 'Processing...' : 'Pay Again'}
+                {isPaying ? 'Đang xử lý...' : 'Thanh toán lại'}
               </button>
             )}
 
@@ -403,7 +434,7 @@ function OrderDetail() {
               onClick={handleCancelOrder}
               disabled={isCancelling}
             >
-              {isCancelling ? 'Cancelling...' : 'Cancel Order'}
+              {isCancelling ? 'Đang hủy...' : 'Hủy đơn hàng'}
             </button>
           )}
         </div>
