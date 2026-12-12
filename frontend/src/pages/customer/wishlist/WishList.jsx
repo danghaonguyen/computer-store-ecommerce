@@ -8,7 +8,11 @@ import wishlistService from '../../../services/customer/wishlistService';
 import './Wishlist.css';
 
 function formatPrice(price) {
-    return `$${Number(price).toFixed(2)}`;
+    if (price === null || price === undefined) {
+        return 'Chưa có thông tin';
+    }
+
+    return `${Number(price).toLocaleString('vi-VN')} đ`;
 }
 
 function Wishlist() {
@@ -24,7 +28,7 @@ function Wishlist() {
             } catch (err) {
                 toast.error(
                     err.response?.data?.detail ||
-                    'Failed to load wishlist.'
+                    'Không thể tải danh sách yêu thích.'
                 );
             } finally {
                 setIsLoading(false);
@@ -46,11 +50,11 @@ function Wishlist() {
                 prev.filter((item) => item.id !== wishlistId)
             );
 
-            toast.success('Product removed from wishlist.');
+            toast.success('Đã xóa sản phẩm khỏi danh sách yêu thích.');
         } catch (err) {
             toast.error(
                 err.response?.data?.detail ||
-                'Failed to remove product.'
+                'Không thể xóa sản phẩm.'
             );
         } finally {
             setDeletingId(null);
@@ -60,7 +64,7 @@ function Wishlist() {
     if (isLoading) {
         return (
             <div className="wishlist-loading">
-                Loading wishlist...
+                Đang tải danh sách yêu thích...
             </div>
         );
     }
@@ -70,25 +74,28 @@ function Wishlist() {
             <div className="wishlist-container">
                 <div className="wishlist-header">
                     <div>
-                        <h1>My Wishlist</h1>
-                        <p>Your favorite products.</p>
+                        <h1>Sản phẩm yêu thích</h1>
+                        <p>Danh sách những sản phẩm bạn yêu thích.</p>
                     </div>
 
                     <span className="wishlist-count">
-                        {wishlist.length} items
+                        {wishlist.length} sản phẩm
                     </span>
                 </div>
 
                 {wishlist.length === 0 ? (
                     <div className="wishlist-empty">
                         <Heart size={48} />
-                        <h2>Your wishlist is empty</h2>
+
+                        <h2>Danh sách yêu thích đang trống</h2>
+
                         <p>
-                            Save products you like and find them here later.
+                            Hãy lưu những sản phẩm bạn yêu thích
+                            để dễ dàng tìm lại sau này.
                         </p>
 
                         <Link to="/products">
-                            Explore Products
+                            Khám phá sản phẩm
                         </Link>
                     </div>
                 ) : (
@@ -116,7 +123,7 @@ function Wishlist() {
                                                         productImage.alt_text ||
                                                         product?.name ||
                                                         variant?.variant_name ||
-                                                        'Product'
+                                                        'Sản phẩm'
                                                     }
                                                     width="30"
                                                     height="30"
@@ -153,9 +160,9 @@ function Wishlist() {
 
                                         <div>
                                             <h3>{variant.variant_name}</h3>
-                                            <p>SKU: {variant.sku}</p>
+                                            <p>Mã SKU: {variant.sku}</p>
                                             <p>
-                                                Variant ID: {variant.id}
+                                                Mã phiên bản: {variant.id}
                                             </p>
                                         </div>
                                     </div>
@@ -169,7 +176,7 @@ function Wishlist() {
                                             to={`/products/${variant.product_id}`}
                                             className="wishlist-view-button"
                                         >
-                                            View Product
+                                            Xem sản phẩm
                                         </Link>
 
                                         <button
@@ -179,8 +186,8 @@ function Wishlist() {
                                                 handleRemove(item.id)
                                             }
                                             disabled={deletingId !== null}
-                                            aria-label="Remove from wishlist"
-                                            title="Remove from wishlist"
+                                            aria-label="Xóa khỏi danh sách yêu thích"
+                                            title="Xóa khỏi danh sách yêu thích"
                                         >
                                             <Trash2 size={18} />
                                         </button>
