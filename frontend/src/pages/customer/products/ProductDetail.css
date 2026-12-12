@@ -1,4 +1,6 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
 /* =========================================
    PRODUCT DETAIL PAGE
 ========================================= */
@@ -8,6 +10,7 @@
     flex: 1;
     padding: 30px 24px 80px;
     background: #f7f9fc;
+    font-family: 'Be Vietnam Pro', sans-serif;
 }
 
 /* BREADCRUMB */
@@ -20,7 +23,8 @@
     max-width: 1280px;
     margin: 0 auto 28px;
     color: #94a3b8;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 400;
 }
 
 .product-detail-breadcrumb a {
@@ -36,7 +40,7 @@
 .product-detail-breadcrumb span:last-child {
     overflow: hidden;
     color: #3478f6;
-    font-weight: 650;
+    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -162,7 +166,7 @@
     background: #3478f6;
     color: #ffffff;
     font-size: 9px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.2;
 }
 
@@ -172,15 +176,16 @@
     position: relative;
     min-width: 0;
     padding-top: 15px;
+    font-family: 'Be Vietnam Pro', sans-serif;
 }
 
 .product-detail-eyebrow {
     display: block;
     margin-bottom: 16px;
     color: #3478f6;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1.3px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
 }
 
 .product-detail-info h1 {
@@ -189,10 +194,10 @@
     padding-bottom: 20px;
     border-bottom: none;
     color: #17243d;
-    font-size: 30px;
-    font-weight: 800;
-    line-height: 1.35;
-    letter-spacing: -0.5px;
+    font-size: 29px;
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -0.6px;
 }
 
 /* WISHLIST */
@@ -236,7 +241,8 @@
 .product-detail-description {
     margin: 20px 0;
     color: #64748b;
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 400;
     line-height: 1.8;
 }
 
@@ -253,14 +259,15 @@
     margin-bottom: 8px;
     color: #718096;
     font-size: 13px;
+    font-weight: 600;
 }
 
 .product-detail-price {
     margin: 0;
     color: #2563eb;
     font-size: 32px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
+    font-weight: 700;
+    letter-spacing: -0.7px;
 }
 
 /* PRODUCT VARIANTS */
@@ -281,12 +288,13 @@
     margin: 0;
     color: #17243d;
     font-size: 16px;
-    font-weight: 750;
+    font-weight: 700;
 }
 
 .product-detail-variants-header > span {
     color: #718096;
-    font-size: 12px;
+    font-size: 13px;
+    font-weight: 500;
     text-align: right;
 }
 
@@ -324,15 +332,15 @@
 
 .product-detail-variants .variant-name {
     color: #24334d;
-    font-size: 13px;
-    font-weight: 650;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .product-detail-variants .variant-price {
     margin-left: auto;
     color: #2563eb;
-    font-size: 13px;
-    font-weight: 750;
+    font-size: 14px;
+    font-weight: 700;
     white-space: nowrap;
 }
 
@@ -350,8 +358,8 @@
     margin: 2px 0 20px;
     padding: 8px 13px;
     border-radius: 30px;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .product-detail-stock > span {
@@ -429,7 +437,7 @@
     height: 100%;
     color: #17243d;
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .product-detail-add-cart {
@@ -443,8 +451,9 @@
     border-radius: 10px;
     background: #2864e8;
     color: #ffffff;
-    font-size: 14px;
-    font-weight: 750;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
     transition: background 0.2s ease, transform 0.2s ease;
 }
@@ -469,6 +478,7 @@
     border: 1px solid #e5ebf3;
     border-radius: 16px;
     background: #ffffff;
+    font-family: 'Be Vietnam Pro', sans-serif;
 }
 
 .product-reviews-heading {
@@ -483,14 +493,16 @@
 .product-reviews-heading h2 {
     margin: 0 0 8px;
     color: #17243d;
-    font-size: 24px;
-    font-weight: 800;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
 }
 
 .product-reviews-heading p {
     margin: 0;
     color: #8995a8;
     font-size: 13px;
+    font-weight: 400;
 }
 
 .product-review-loading {
@@ -539,7 +551,7 @@
     background: #edf4ff;
     color: #3478f6;
     font-size: 16px;
-    font-weight: 750;
+    font-weight: 700;
 }
 
 .product-review-user > div:last-child {
@@ -550,12 +562,14 @@
 
 .product-review-user strong {
     color: #24334d;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .product-review-user span {
     color: #94a3b8;
     font-size: 12px;
+    font-weight: 400;
 }
 
 .product-review-rating {
@@ -569,7 +583,8 @@
     margin: 8px 0;
     color: #64748b;
     font-size: 14px;
-    line-height: 1.7;
+    font-weight: 400;
+    line-height: 1.8;
 }
 
 .product-review-images {
@@ -606,8 +621,9 @@
     border-radius: 8px;
     background: #ffffff;
     color: #64748b;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -630,7 +646,7 @@
     margin: 12px 0 8px;
     color: #34435b;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .product-review-edit textarea,
@@ -644,8 +660,9 @@
     outline: none;
     background: #ffffff;
     color: #24334d;
-    font: inherit;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 13px;
+    font-weight: 400;
     resize: vertical;
     box-sizing: border-box;
 }
@@ -706,11 +723,13 @@
     margin: 13px 0 6px;
     color: #34435b;
     font-size: 16px;
+    font-weight: 600;
 }
 
 .product-reviews-empty p {
     margin: 0;
     font-size: 13px;
+    font-weight: 400;
 }
 
 /* REVIEW FORM */
@@ -724,13 +743,24 @@
 .product-review-form h3 {
     margin: 0 0 15px;
     color: #17243d;
-    font-size: 18px;
-    font-weight: 750;
+    font-size: 17px;
+    font-weight: 700;
 }
 
 .product-review-already {
     color: #64748b;
     font-size: 13px;
+    font-weight: 400;
+}
+
+.product-review-already a {
+    color: #3478f6;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.product-review-already a:hover {
+    text-decoration: underline;
 }
 
 .product-review-form form > button {
@@ -744,8 +774,9 @@
     border-radius: 8px;
     background: #2864e8;
     color: #ffffff;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
     transition: background 0.2s ease;
 }
@@ -759,6 +790,154 @@
     cursor: not-allowed;
 }
 
+/* =========================================
+   DELETE REVIEW MODAL
+========================================= */
+
+.delete-review-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    animation: delete-review-overlay-in 0.2s ease;
+}
+
+.delete-review-modal {
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    border: 1px solid #edf0f5;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.2);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    text-align: center;
+    animation: delete-review-modal-in 0.25s ease;
+}
+
+.delete-review-modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #fff1f2;
+    color: #dc2626;
+}
+
+.delete-review-modal h3 {
+    margin: 0 0 10px;
+    color: #17243d;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.delete-review-modal p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.8;
+}
+
+.delete-review-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.delete-review-modal-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 125px;
+    min-height: 43px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease,
+        opacity 0.2s ease;
+}
+
+.delete-review-cancel {
+    border: 1px solid #dce4ef;
+    background: #ffffff;
+    color: #64748b;
+}
+
+.delete-review-cancel:hover:not(:disabled) {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+}
+
+.delete-review-confirm {
+    border: 1px solid #dc2626;
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.delete-review-confirm:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: #b91c1c;
+    background: #b91c1c;
+}
+
+.delete-review-modal-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.delete-review-loading-icon {
+    animation: delete-review-spin 0.8s linear infinite;
+}
+
+@keyframes delete-review-overlay-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes delete-review-modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes delete-review-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 /* LOADING AND ERROR STATES */
 
 .product-detail-state {
@@ -769,18 +948,22 @@
     min-height: 60vh;
     padding: 30px;
     color: #94a3b8;
+    font-family: 'Be Vietnam Pro', sans-serif;
     text-align: center;
 }
 
 .product-detail-state h2 {
     margin: 15px 0 8px;
     color: #17243d;
+    font-size: 21px;
+    font-weight: 700;
 }
 
 .product-detail-state p {
     margin: 0 0 20px;
     color: #64748b;
     font-size: 14px;
+    font-weight: 400;
 }
 
 .product-detail-state a {
@@ -789,7 +972,7 @@
     background: #2864e8;
     color: #ffffff;
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 600;
     text-decoration: none;
     transition: background 0.2s ease;
 }
@@ -890,7 +1073,7 @@
     }
 
     .product-detail-price {
-        font-size: 28px;
+        font-size: 27px;
     }
 
     .product-reviews {
@@ -956,5 +1139,32 @@
 
     .product-review-item {
         padding: 15px;
+    }
+
+    /* DELETE MODAL RESPONSIVE */
+
+    .delete-review-modal {
+        max-width: 360px;
+        padding: 25px 20px;
+        border-radius: 15px;
+    }
+
+    .delete-review-modal h3 {
+        font-size: 17px;
+    }
+
+    .delete-review-modal p {
+        font-size: 12px;
+    }
+
+    .delete-review-modal-actions {
+        gap: 8px;
+    }
+
+    .delete-review-modal-actions button {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 8px;
+        font-size: 12px;
     }
 }
