@@ -27,7 +27,11 @@ const orderStatusLabels = {
 };
 
 function formatPrice(price) {
-    return `$${Number(price || 0).toFixed(2)}`;
+    if (price === null || price === undefined) {
+        return 'Chưa cập nhật';
+    }
+
+    return `${Number(price).toLocaleString('vi-VN')} đ`;
 }
 
 function formatDate(date) {
@@ -101,15 +105,18 @@ function ShipmentDetail() {
     return (
         <div className="shipment-detail-page">
             <div className="shipment-detail-header">
-                <Link to={`/orders/${shipment.order_id}`} className="shipment-detail-back">
-                    <ArrowLeft size={18} />
-                    Quay lại đơn hàng
-                </Link>
-
                 <div>
                     <h1>Chi tiết vận chuyển</h1>
                     <p>Theo dõi thông tin và trạng thái giao hàng của bạn</p>
                 </div>
+
+                <Link
+                    to={`/orders/${shipment.order_id}`}
+                    className="shipment-detail-back"
+                >
+                    <ArrowLeft size={18} />
+                    Quay lại đơn hàng
+                </Link>
             </div>
 
             <div className="shipment-detail-status-card">
@@ -136,7 +143,7 @@ function ShipmentDetail() {
                     <div className="shipment-detail-info-list">
                         <div className="shipment-detail-info-item">
                             <span>Mã vận chuyển</span>
-                            <strong>#{shipment.id}</strong>
+                            <strong>{shipment.id}</strong>
                         </div>
 
                         <div className="shipment-detail-info-item">
