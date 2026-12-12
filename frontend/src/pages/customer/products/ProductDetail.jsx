@@ -10,7 +10,9 @@ import {
     Save,
     Package,
     ShoppingBag,
-    MessageSquare
+    MessageSquare,
+    AlertTriangle,
+    Loader2
 } from 'lucide-react';
 
 import productService from '../../../services/customer/productService';
@@ -55,7 +57,7 @@ function ProductDetail() {
     const [isReviewLoading, setIsReviewLoading] = useState(true);
     const [isSubmittingReview, setIsSubmittingReview] = useState(false);
 
-    // REVIEW ELIGIBILITY
+    // KIỂM TRA ĐIỀU KIỆN ĐÁNH GIÁ
     const [reviewEligibility, setReviewEligibility] = useState('checking');
 
     const [editingReviewId, setEditingReviewId] = useState(null);
@@ -63,18 +65,22 @@ function ProductDetail() {
     const [editComment, setEditComment] = useState('');
     const [isUpdatingReview, setIsUpdatingReview] = useState(false);
 
+    // MODAL XÁC NHẬN XÓA ĐÁNH GIÁ
+    const [deletingReviewId, setDeletingReviewId] = useState(null);
+    const [isDeletingReview, setIsDeletingReview] = useState(false);
+
     const addToCart = useCartStore((state) => state.addToCart);
 
-    // FORMAT PRICE
+    // ĐỊNH DẠNG GIÁ TIỀN
     const formatPrice = (price) => {
         if (price === null || price === undefined) {
-            return 'Contact for price';
+            return 'Liên hệ để biết giá';
         }
 
         return `${Number(price).toLocaleString('vi-VN')} ₫`;
     };
 
-    // FETCH PRODUCT DETAIL
+    // LẤY THÔNG TIN CHI TIẾT SẢN PHẨM
     useEffect(() => {
         const fetchProduct = async () => {
             setIsLoading(true);
@@ -90,7 +96,6 @@ function ProductDetail() {
 
                 setProduct(data);
 
-                // Sort images: primary image first, then sort_order.
                 const sortedImages = [...(data.images || [])].sort((a, b) => {
                     if (a.is_primary !== b.is_primary) {
                         return a.is_primary ? -1 : 1;
@@ -99,7 +104,6 @@ function ProductDetail() {
                     return (a.sort_order ?? 0) - (b.sort_order ?? 0);
                 });
 
-                // Select primary image by default.
                 if (sortedImages.length > 0) {
                     setSelectedImageId(sortedImages[0].id);
                 }
@@ -110,7 +114,7 @@ function ProductDetail() {
             } catch (err) {
                 setError(
                     err.response?.data?.detail ||
-                    'Failed to load product.'
+                    'Không thể tải thông tin sản phẩm.'
                 );
             } finally {
                 setIsLoading(false);
@@ -120,7 +124,7 @@ function ProductDetail() {
         fetchProduct();
     }, [id]);
 
-    // FETCH WISHLIST
+    // LẤY DANH SÁCH SẢN PHẨM YÊU THÍCH
     useEffect(() => {
         if (!isAuthenticated) {
             setWishlist([]);
@@ -134,7 +138,7 @@ function ProductDetail() {
             } catch (err) {
                 toast.error(
                     err.response?.data?.detail ||
-                    'Failed to load wishlist.'
+                    'Không thể tải danh sách sản phẩm yêu thích.'
                 );
             }
         };
@@ -142,7 +146,7 @@ function ProductDetail() {
         fetchWishlist();
     }, [isAuthenticated]);
 
-    // FETCH REVIEWS
+    // LẤY DANH SÁCH ĐÁNH GIÁ
     useEffect(() => {
         const fetchReviews = async () => {
             setIsReviewLoading(true);
@@ -150,18 +154,16 @@ function ProductDetail() {
             setMyReview(null);
             setEditingReviewId(null);
 
-            // Fetch public product reviews.
             try {
                 const productReviews = await getProductReviews(id);
                 setReviews(productReviews);
             } catch (err) {
                 toast.error(
                     err.response?.data?.detail ||
-                    'Failed to load product reviews.'
+                    'Không thể tải danh sách đánh giá sản phẩm.'
                 );
             }
 
-            // Fetch personal reviews only when authenticated.
             if (isAuthenticated) {
                 try {
                     const myReviews = await getMyReviews();
@@ -174,7 +176,7 @@ function ProductDetail() {
                 } catch (err) {
                     toast.error(
                         err.response?.data?.detail ||
-                        'Failed to load your reviews.'
+                        'Không thể tải đánh giá của bạn.'
                     );
                 }
             }
@@ -185,7 +187,7 @@ function ProductDetail() {
         fetchReviews();
     }, [id, isAuthenticated]);
 
-    // CHECK REVIEW ELIGIBILITY
+    // KIỂM TRA ĐIỀU KIỆN ĐƯỢC PHÉP ĐÁNH GIÁ
     useEffect(() => {
         let isActive = true;
 
@@ -205,15 +207,12 @@ function ProductDetail() {
             try {
                 const orders = await orderService.getOrders();
 
-                // Get all variant IDs belonging to the current product.
                 const productVariantIds = new Set(
                     (product.variants || []).map(
                         (variant) => Number(variant.id)
                     )
                 );
 
-                // A customer can review only if a delivered order
-                // contains at least one variant of this product.
                 const canReview = Array.isArray(orders) && orders.some(
                     (order) =>
                         order.status === 'DELIVERED' &&
@@ -236,7 +235,7 @@ function ProductDetail() {
 
                     toast.error(
                         err.response?.data?.detail ||
-                        'Failed to verify review eligibility.'
+                        'Không thể kiểm tra điều kiện đánh giá sản phẩm.'
                     );
                 }
             }
@@ -249,7 +248,7 @@ function ProductDetail() {
         };
     }, [id, isAuthenticated, product]);
 
-    // SORT PRODUCT IMAGES
+    // SẮP XẾP HÌNH ẢNH SẢN PHẨM
     const productImages = [...(product?.images || [])].sort((a, b) => {
         if (a.is_primary !== b.is_primary) {
             return a.is_primary ? -1 : 1;
@@ -258,34 +257,34 @@ function ProductDetail() {
         return (a.sort_order ?? 0) - (b.sort_order ?? 0);
     });
 
-    // SELECTED PRODUCT IMAGE
+    // HÌNH ẢNH ĐƯỢC CHỌN
     const selectedImage =
         productImages.find((image) => image.id === selectedImageId) ||
         productImages[0] ||
         null;
 
-    // SELECTED VARIANT
+    // PHIÊN BẢN SẢN PHẨM ĐƯỢC CHỌN
     const selectedVariant = product?.variants?.find(
         (variant) => variant.id === selectedVariantId
     );
 
-    // WISHLIST ITEM
+    // SẢN PHẨM TRONG DANH SÁCH YÊU THÍCH
     const wishlistItem = wishlist.find(
         (item) => item.product_variant_id === selectedVariantId
     );
 
     const isInWishlist = Boolean(wishlistItem);
 
-    // TOGGLE WISHLIST
+    // THÊM / XÓA SẢN PHẨM YÊU THÍCH
     const handleToggleWishlist = async () => {
         if (!isAuthenticated) {
-            toast.error('Please login to use wishlist.');
+            toast.error('Vui lòng đăng nhập để sử dụng danh sách yêu thích.');
             navigate('/login');
             return;
         }
 
         if (!selectedVariant || !selectedVariant.is_active) {
-            toast.error('Please select an available product variant.');
+            toast.error('Vui lòng chọn phiên bản sản phẩm còn kinh doanh.');
             return;
         }
 
@@ -301,7 +300,7 @@ function ProductDetail() {
                     prev.filter((item) => item.id !== wishlistItem.id)
                 );
 
-                toast.success('Removed from wishlist.');
+                toast.success('Đã xóa sản phẩm khỏi danh sách yêu thích.');
             } else {
                 const newItem = await wishlistService.addToWishlist(
                     selectedVariantId
@@ -309,61 +308,61 @@ function ProductDetail() {
 
                 setWishlist((prev) => [...prev, newItem]);
 
-                toast.success('Added to wishlist!');
+                toast.success('Đã thêm sản phẩm vào danh sách yêu thích!');
             }
         } catch (err) {
             toast.error(
                 err.response?.data?.detail ||
-                'Failed to update wishlist.'
+                'Không thể cập nhật danh sách yêu thích.'
             );
         } finally {
             setIsWishlistLoading(false);
         }
     };
 
-    // ADD TO CART
+    // THÊM VÀO GIỎ HÀNG
     const handleAddToCart = async () => {
         if (!isAuthenticated) {
-            toast.error('Please login to add products to cart.');
+            toast.error('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.');
             navigate('/login');
             return;
         }
 
         if (!selectedVariant || !selectedVariant.is_active) {
-            toast.error('Please select an available product variant.');
+            toast.error('Vui lòng chọn phiên bản sản phẩm còn kinh doanh.');
             return;
         }
 
         try {
             await addToCart(selectedVariantId, quantity);
-            toast.success('Product added to cart!');
+            toast.success('Đã thêm sản phẩm vào giỏ hàng!');
         } catch (err) {
             toast.error(
                 err.response?.data?.detail ||
-                'Failed to add product to cart.'
+                'Không thể thêm sản phẩm vào giỏ hàng.'
             );
         }
     };
 
-    // SUBMIT REVIEW
+    // GỬI ĐÁNH GIÁ
     const handleSubmitReview = async (event) => {
         event.preventDefault();
 
         if (!isAuthenticated) {
-            toast.error('Please login to write a review.');
+            toast.error('Vui lòng đăng nhập để viết đánh giá.');
             navigate('/login');
             return;
         }
 
         if (reviewEligibility !== 'eligible') {
             toast.error(
-                'You can only review products from delivered orders.'
+                'Bạn chỉ có thể đánh giá sản phẩm trong đơn hàng đã giao thành công.'
             );
             return;
         }
 
         if (myReview) {
-            toast.error('You have already reviewed this product.');
+            toast.error('Bạn đã đánh giá sản phẩm này.');
             return;
         }
 
@@ -384,18 +383,18 @@ function ProductDetail() {
             setReviewComment('');
             setReviewRating(5);
 
-            toast.success('Review submitted successfully!');
+            toast.success('Gửi đánh giá thành công!');
         } catch (err) {
             toast.error(
                 err.response?.data?.detail ||
-                'Failed to submit review.'
+                'Không thể gửi đánh giá. Vui lòng thử lại.'
             );
         } finally {
             setIsSubmittingReview(false);
         }
     };
 
-    // EDIT REVIEW
+    // CHỈNH SỬA ĐÁNH GIÁ
     const handleEditReview = (review) => {
         if (!isAuthenticated) return;
 
@@ -404,14 +403,14 @@ function ProductDetail() {
         setEditComment(review.comment || '');
     };
 
-    // CANCEL EDIT
+    // HỦY CHỈNH SỬA
     const handleCancelEdit = () => {
         setEditingReviewId(null);
         setEditRating(5);
         setEditComment('');
     };
 
-    // UPDATE REVIEW
+    // CẬP NHẬT ĐÁNH GIÁ
     const handleUpdateReview = async (reviewId) => {
         if (!isAuthenticated || isUpdatingReview) return;
 
@@ -434,26 +433,40 @@ function ProductDetail() {
             setMyReview(updatedReview);
             handleCancelEdit();
 
-            toast.success('Review updated successfully.');
+            toast.success('Cập nhật đánh giá thành công.');
         } catch (err) {
             toast.error(
                 err.response?.data?.detail ||
-                'Failed to update review.'
+                'Không thể cập nhật đánh giá.'
             );
         } finally {
             setIsUpdatingReview(false);
         }
     };
 
-    // DELETE REVIEW
-    const handleDeleteReview = async (reviewId) => {
-        if (!isAuthenticated) return;
+    // MỞ MODAL XÁC NHẬN XÓA
+    const handleDeleteReview = (reviewId) => {
+        if (!isAuthenticated || isDeletingReview) return;
 
-        if (!window.confirm('Are you sure you want to delete this review?')) {
-            return;
-        }
+        setDeletingReviewId(reviewId);
+    };
+
+    // ĐÓNG MODAL XÁC NHẬN XÓA
+    const handleCloseDeleteModal = () => {
+        if (isDeletingReview) return;
+
+        setDeletingReviewId(null);
+    };
+
+    // THỰC HIỆN XÓA ĐÁNH GIÁ
+    const confirmDeleteReview = async () => {
+        if (!deletingReviewId || isDeletingReview) return;
+
+        const reviewId = deletingReviewId;
 
         try {
+            setIsDeletingReview(true);
+
             await deleteReview(reviewId);
 
             setReviews((prev) =>
@@ -462,34 +475,54 @@ function ProductDetail() {
 
             setMyReview(null);
             handleCancelEdit();
+            setDeletingReviewId(null);
 
-            toast.success('Review deleted successfully.');
+            toast.success('Đã xóa đánh giá thành công.');
         } catch (err) {
             toast.error(
                 err.response?.data?.detail ||
-                'Failed to delete review.'
+                'Không thể xóa đánh giá.'
             );
+        } finally {
+            setIsDeletingReview(false);
         }
     };
 
-    // LOADING STATE
+    // ĐÓNG MODAL BẰNG PHÍM ESCAPE
+    useEffect(() => {
+        if (!deletingReviewId) return;
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape' && !isDeletingReview) {
+                handleCloseDeleteModal();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [deletingReviewId, isDeletingReview]);
+
+    // TRẠNG THÁI ĐANG TẢI
     if (isLoading) {
         return (
             <div className="product-detail-state">
                 <div className="product-detail-spinner" />
-                <p>Loading product details...</p>
+                <p>Đang tải thông tin sản phẩm...</p>
             </div>
         );
     }
 
-    // ERROR STATE
+    // TRẠNG THÁI LỖI
     if (error || !product) {
         return (
             <div className="product-detail-state">
                 <Package size={42} />
-                <h2>Product not found</h2>
-                <p>{error || 'This product may no longer be available.'}</p>
-                <Link to="/products">Back to Products</Link>
+                <h2>Không tìm thấy sản phẩm</h2>
+                <p>{error || 'Sản phẩm này có thể không còn tồn tại.'}</p>
+                <Link to="/products">Quay lại danh sách sản phẩm</Link>
             </div>
         );
     }
@@ -497,22 +530,22 @@ function ProductDetail() {
     return (
         <div className="product-detail-page">
 
-            {/* BREADCRUMB */}
+            {/* ĐƯỜNG DẪN */}
             <div className="product-detail-breadcrumb">
-                <Link to="/">Home</Link>
+                <Link to="/">Trang chủ</Link>
                 <span>/</span>
-                <Link to="/products">Products</Link>
+                <Link to="/products">Sản phẩm</Link>
                 <span>/</span>
                 <span>{product.name}</span>
             </div>
 
-            {/* PRODUCT INFORMATION */}
+            {/* THÔNG TIN SẢN PHẨM */}
             <div className="product-detail-container">
 
-                {/* PRODUCT IMAGE GALLERY */}
+                {/* THƯ VIỆN HÌNH ẢNH */}
                 <div className="product-detail-gallery">
 
-                    {/* MAIN IMAGE */}
+                    {/* HÌNH ẢNH CHÍNH */}
                     <div className="product-detail-image">
                         {!imageError && selectedImage?.image_url ? (
                             <img
@@ -524,12 +557,12 @@ function ProductDetail() {
                         ) : (
                             <div className="product-detail-image-placeholder">
                                 <Package size={48} strokeWidth={1.5} />
-                                <span>Product image unavailable</span>
+                                <span>Không có hình ảnh sản phẩm</span>
                             </div>
                         )}
                     </div>
 
-                    {/* IMAGE THUMBNAILS */}
+                    {/* ẢNH THU NHỎ */}
                     {productImages.length > 1 && (
                         <div className="product-detail-thumbnails">
                             {productImages.map((image) => (
@@ -545,7 +578,7 @@ function ProductDetail() {
                                         setSelectedImageId(image.id);
                                         setImageError(false);
                                     }}
-                                    aria-label={`View image ${image.id}`}
+                                    aria-label={`Xem hình ảnh ${image.id}`}
                                 >
                                     <img
                                         src={image.image_url}
@@ -557,7 +590,7 @@ function ProductDetail() {
 
                                     {image.is_primary && (
                                         <span className="product-detail-primary-label">
-                                            Main
+                                            Ảnh chính
                                         </span>
                                     )}
                                 </button>
@@ -567,10 +600,10 @@ function ProductDetail() {
 
                 </div>
 
-                {/* PRODUCT INFO */}
+                {/* THÔNG TIN CHI TIẾT */}
                 <div className="product-detail-info">
 
-                    {/* WISHLIST BUTTON */}
+                    {/* NÚT YÊU THÍCH */}
                     {isAuthenticated && (
                         <button
                             type="button"
@@ -579,13 +612,13 @@ function ProductDetail() {
                             }`}
                             aria-label={
                                 isInWishlist
-                                    ? 'Remove from wishlist'
-                                    : 'Add to wishlist'
+                                    ? 'Xóa khỏi danh sách yêu thích'
+                                    : 'Thêm vào danh sách yêu thích'
                             }
                             title={
                                 isInWishlist
-                                    ? 'Remove from wishlist'
-                                    : 'Add to wishlist'
+                                    ? 'Xóa khỏi danh sách yêu thích'
+                                    : 'Thêm vào danh sách yêu thích'
                             }
                             onClick={handleToggleWishlist}
                             disabled={
@@ -602,33 +635,33 @@ function ProductDetail() {
                     )}
 
                     <span className="product-detail-eyebrow">
-                        PRODUCT DETAILS
+                        THÔNG TIN SẢN PHẨM
                     </span>
 
                     <h1>{product.name}</h1>
 
-                    {/* DESCRIPTION */}
+                    {/* MÔ TẢ SẢN PHẨM */}
                     {product.description && (
                         <p className="product-detail-description">
                             {product.description}
                         </p>
                     )}
 
-                    {/* PRICE */}
+                    {/* GIÁ SẢN PHẨM */}
                     <div className="product-detail-price-section">
-                        <span>Price</span>
+                        <span>Giá bán</span>
 
                         <p className="product-detail-price">
                             {selectedVariant
                                 ? formatPrice(selectedVariant.price)
-                                : 'Unavailable'}
+                                : 'Không có sẵn'}
                         </p>
                     </div>
 
-                    {/* VARIANTS */}
+                    {/* PHIÊN BẢN SẢN PHẨM */}
                     <div className="product-detail-variants">
                         <div className="product-detail-variants-header">
-                            <h3>Select Variant</h3>
+                            <h3>Chọn phiên bản</h3>
 
                             <span>
                                 {selectedVariant?.variant_name || ''}
@@ -669,12 +702,12 @@ function ProductDetail() {
                             ))
                         ) : (
                             <p className="product-detail-no-variants">
-                                No variants available.
+                                Sản phẩm hiện chưa có phiên bản nào.
                             </p>
                         )}
                     </div>
 
-                    {/* AVAILABILITY */}
+                    {/* TRẠNG THÁI KINH DOANH */}
                     <div
                         className={`product-detail-stock ${
                             selectedVariant?.is_active
@@ -684,15 +717,15 @@ function ProductDetail() {
                     >
                         <span />
                         {selectedVariant?.is_active
-                            ? 'Available'
-                            : 'Out of Stock'}
+                            ? 'Đang kinh doanh'
+                            : 'Hết hàng'}
                     </div>
 
-                    {/* PURCHASE ACTIONS */}
+                    {/* THAO TÁC MUA HÀNG */}
                     {isAuthenticated && (
                         <div className="product-detail-purchase">
 
-                            {/* QUANTITY */}
+                            {/* SỐ LƯỢNG */}
                             <div className="product-detail-quantity">
                                 <button
                                     type="button"
@@ -700,7 +733,7 @@ function ProductDetail() {
                                         setQuantity((prev) => Math.max(1, prev - 1))
                                     }
                                     disabled={quantity <= 1}
-                                    aria-label="Decrease quantity"
+                                    aria-label="Giảm số lượng"
                                 >
                                     −
                                 </button>
@@ -712,13 +745,13 @@ function ProductDetail() {
                                     onClick={() =>
                                         setQuantity((prev) => prev + 1)
                                     }
-                                    aria-label="Increase quantity"
+                                    aria-label="Tăng số lượng"
                                 >
                                     +
                                 </button>
                             </div>
 
-                            {/* ADD TO CART */}
+                            {/* THÊM VÀO GIỎ HÀNG */}
                             <button
                                 type="button"
                                 className="product-detail-add-cart"
@@ -729,42 +762,42 @@ function ProductDetail() {
                                 }
                             >
                                 <ShoppingBag size={19} />
-                                Add to Cart
+                                Thêm vào giỏ hàng
                             </button>
                         </div>
                     )}
                 </div>
             </div>
 
-            {/* CUSTOMER REVIEWS */}
+            {/* ĐÁNH GIÁ SẢN PHẨM */}
             <section className="product-reviews">
 
                 <div className="product-reviews-heading">
                     <span className="product-detail-eyebrow">
-                        CUSTOMER FEEDBACK
+                        PHẢN HỒI TỪ KHÁCH HÀNG
                     </span>
 
-                    <h2>Customer Reviews</h2>
+                    <h2>Đánh giá sản phẩm</h2>
 
                     <p>
-                        See what customers say about this product.
+                        Xem nhận xét và đánh giá từ những khách hàng đã mua sản phẩm.
                     </p>
                 </div>
 
                 {isReviewLoading ? (
                     <div className="product-review-loading">
-                        Loading reviews...
+                        Đang tải đánh giá...
                     </div>
                 ) : (
                     <>
-                        {/* REVIEW LIST */}
+                        {/* DANH SÁCH ĐÁNH GIÁ */}
                         {reviews.length > 0 ? (
                             <div className="product-reviews-list">
                                 {reviews.map((review) => {
                                     const reviewerName =
                                         review.user?.full_name ||
                                         review.user?.username ||
-                                        'Customer';
+                                        'Khách hàng';
 
                                     return (
                                         <div
@@ -793,11 +826,11 @@ function ProductDetail() {
                                                 </div>
                                             </div>
 
-                                            {/* EDIT REVIEW */}
+                                            {/* CHỈNH SỬA ĐÁNH GIÁ */}
                                             {isAuthenticated &&
                                                 editingReviewId === review.id ? (
                                                 <div className="product-review-edit">
-                                                    <label>Rating</label>
+                                                    <label>Đánh giá</label>
 
                                                     <div className="product-review-rating-select">
                                                         {[1, 2, 3, 4, 5].map((star) => (
@@ -821,7 +854,7 @@ function ProductDetail() {
                                                     <label
                                                         htmlFor={`edit-review-${review.id}`}
                                                     >
-                                                        Your Comment
+                                                        Nội dung đánh giá
                                                     </label>
 
                                                     <textarea
@@ -832,7 +865,7 @@ function ProductDetail() {
                                                                 event.target.value
                                                             )
                                                         }
-                                                        placeholder="Write your review..."
+                                                        placeholder="Nhập nội dung đánh giá..."
                                                     />
 
                                                     <div className="product-review-edit-actions">
@@ -842,7 +875,7 @@ function ProductDetail() {
                                                             disabled={isUpdatingReview}
                                                         >
                                                             <X size={16} />
-                                                            Cancel
+                                                            Hủy
                                                         </button>
 
                                                         <button
@@ -854,32 +887,32 @@ function ProductDetail() {
                                                         >
                                                             <Save size={16} />
                                                             {isUpdatingReview
-                                                                ? 'Saving...'
-                                                                : 'Save'}
+                                                                ? 'Đang lưu...'
+                                                                : 'Lưu thay đổi'}
                                                         </button>
                                                     </div>
                                                 </div>
                                             ) : (
                                                 <>
-                                                    {/* REVIEW RATING */}
+                                                    {/* SỐ SAO ĐÁNH GIÁ */}
                                                     <div className="product-review-rating">
                                                         {'★'.repeat(review.rating)}
                                                         {'☆'.repeat(5 - review.rating)}
                                                     </div>
 
-                                                    {/* REVIEW COMMENT */}
+                                                    {/* NỘI DUNG ĐÁNH GIÁ */}
                                                     <p className="product-review-comment">
-                                                        {review.comment || 'No comment.'}
+                                                        {review.comment || 'Không có nhận xét.'}
                                                     </p>
 
-                                                    {/* REVIEW IMAGES */}
+                                                    {/* HÌNH ẢNH ĐÁNH GIÁ */}
                                                     {review.images?.length > 0 && (
                                                         <div className="product-review-images">
                                                             {review.images.map((image) => (
                                                                 <img
                                                                     key={image.id}
                                                                     src={image.image_url}
-                                                                    alt="Review"
+                                                                    alt="Hình ảnh đánh giá"
                                                                 />
                                                             ))}
                                                         </div>
@@ -887,7 +920,7 @@ function ProductDetail() {
                                                 </>
                                             )}
 
-                                            {/* REVIEW ACTIONS */}
+                                            {/* THAO TÁC ĐÁNH GIÁ */}
                                             {isAuthenticated &&
                                                 myReview?.id === review.id &&
                                                 editingReviewId !== review.id && (
@@ -899,7 +932,7 @@ function ProductDetail() {
                                                             }
                                                         >
                                                             <Pencil size={15} />
-                                                            Edit
+                                                            Chỉnh sửa
                                                         </button>
 
                                                         <button
@@ -909,7 +942,7 @@ function ProductDetail() {
                                                             }
                                                         >
                                                             <Trash2 size={15} />
-                                                            Delete
+                                                            Xóa
                                                         </button>
                                                     </div>
                                                 )}
@@ -920,38 +953,38 @@ function ProductDetail() {
                         ) : (
                             <div className="product-reviews-empty">
                                 <MessageSquare size={36} strokeWidth={1.5} />
-                                <h3>No reviews yet</h3>
-                                <p>Be the first to share your experience.</p>
+                                <h3>Chưa có đánh giá</h3>
+                                <p>Hãy là người đầu tiên chia sẻ cảm nhận về sản phẩm này.</p>
                             </div>
                         )}
 
-                        {/* REVIEW FORM */}
+                        {/* BIỂU MẪU ĐÁNH GIÁ */}
                         <div className="product-review-form">
-                            <h3>Write a Review</h3>
+                            <h3>Viết đánh giá</h3>
 
                             {!isAuthenticated ? (
                                 <p className="product-review-already">
-                                    Please <Link to="/login">login</Link> to write a review.
+                                    Vui lòng <Link to="/login">đăng nhập</Link> để viết đánh giá.
                                 </p>
                             ) : myReview ? (
                                 <p className="product-review-already">
-                                    You have already reviewed this product.
+                                    Bạn đã đánh giá sản phẩm này.
                                 </p>
                             ) : reviewEligibility === 'checking' ? (
                                 <p className="product-review-already">
-                                    Checking review eligibility...
+                                    Đang kiểm tra điều kiện đánh giá...
                                 </p>
                             ) : reviewEligibility === 'ineligible' ? (
                                 <p className="product-review-already">
-                                    You can only review products from delivered orders.
+                                    Bạn chỉ có thể đánh giá sản phẩm trong đơn hàng đã giao thành công.
                                 </p>
                             ) : reviewEligibility === 'error' ? (
                                 <p className="product-review-already">
-                                    Unable to verify your review eligibility. Please try again later.
+                                    Không thể kiểm tra điều kiện đánh giá. Vui lòng thử lại sau.
                                 </p>
                             ) : reviewEligibility === 'eligible' ? (
                                 <form onSubmit={handleSubmitReview}>
-                                    <label>Rating</label>
+                                    <label>Đánh giá</label>
 
                                     <div className="product-review-rating-select">
                                         {[1, 2, 3, 4, 5].map((star) => (
@@ -966,7 +999,7 @@ function ProductDetail() {
                                                 onClick={() =>
                                                     setReviewRating(star)
                                                 }
-                                                aria-label={`${star} stars`}
+                                                aria-label={`${star} sao`}
                                             >
                                                 ★
                                             </button>
@@ -974,7 +1007,7 @@ function ProductDetail() {
                                     </div>
 
                                     <label htmlFor="review-comment">
-                                        Your Comment
+                                        Nội dung đánh giá
                                     </label>
 
                                     <textarea
@@ -983,7 +1016,7 @@ function ProductDetail() {
                                         onChange={(event) =>
                                             setReviewComment(event.target.value)
                                         }
-                                        placeholder="Share your experience with this product..."
+                                        placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm..."
                                     />
 
                                     <button
@@ -991,8 +1024,8 @@ function ProductDetail() {
                                         disabled={isSubmittingReview}
                                     >
                                         {isSubmittingReview
-                                            ? 'Submitting...'
-                                            : 'Submit Review'}
+                                            ? 'Đang gửi...'
+                                            : 'Gửi đánh giá'}
                                     </button>
                                 </form>
                             ) : null}
@@ -1000,6 +1033,75 @@ function ProductDetail() {
                     </>
                 )}
             </section>
+
+            {/* MODAL XÁC NHẬN XÓA ĐÁNH GIÁ */}
+            {deletingReviewId !== null && (
+                <div
+                    className="delete-review-modal-overlay"
+                    onMouseDown={(event) => {
+                        if (
+                            event.target === event.currentTarget &&
+                            !isDeletingReview
+                        ) {
+                            handleCloseDeleteModal();
+                        }
+                    }}
+                >
+                    <div
+                        className="delete-review-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="delete-review-modal-title"
+                        aria-describedby="delete-review-modal-description"
+                    >
+                        <div className="delete-review-modal-icon">
+                            <AlertTriangle size={27} strokeWidth={1.8} />
+                        </div>
+
+                        <h3 id="delete-review-modal-title">
+                            Xác nhận xóa đánh giá
+                        </h3>
+
+                        <p id="delete-review-modal-description">
+                            Bạn có chắc chắn muốn xóa đánh giá này không?
+                            Nội dung đánh giá sẽ bị xóa và không thể khôi phục.
+                        </p>
+
+                        <div className="delete-review-modal-actions">
+                            <button
+                                type="button"
+                                className="delete-review-cancel"
+                                onClick={handleCloseDeleteModal}
+                                disabled={isDeletingReview}
+                            >
+                                Hủy
+                            </button>
+
+                            <button
+                                type="button"
+                                className="delete-review-confirm"
+                                onClick={confirmDeleteReview}
+                                disabled={isDeletingReview}
+                            >
+                                {isDeletingReview ? (
+                                    <>
+                                        <Loader2
+                                            size={16}
+                                            className="delete-review-loading-icon"
+                                        />
+                                        Đang xóa...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Trash2 size={16} />
+                                        Xóa đánh giá
+                                    </>
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
