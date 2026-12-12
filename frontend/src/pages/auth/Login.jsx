@@ -53,10 +53,10 @@ function Login() {
                 navigate('/');
             }
 
-            toast.success('Login successful');
+            toast.success('Đăng nhập thành công!');
         } catch (error) {
             const message =
-                error.response?.data?.detail || 'Login failed';
+                error.response?.data?.detail || 'Đăng nhập thất bại. Vui lòng thử lại.';
 
             toast.error(message);
         } finally {
@@ -70,34 +70,34 @@ function Login() {
                 <div className="auth-brand">
                     <div className="brand-icon">CS</div>
                     <h1>COMPUTER<span>STORE</span></h1>
-                    <p>Your ultimate destination for PC components.</p>
+                    <p>Điểm đến lý tưởng cho các linh kiện máy tính.</p>
                 </div>
 
                 <div className="auth-card">
                     <div className="auth-heading">
-                        <h2>Welcome back</h2>
-                        <p>Sign in to continue shopping.</p>
+                        <h2>Chào mừng trở lại!</h2>
+                        <p>Đăng nhập để tiếp tục mua sắm.</p>
                     </div>
 
                     <form onSubmit={handleSubmit}>
                         <div className="auth-field">
-                            <label>Email address</label>
+                            <label>Địa chỉ email</label>
                             <input
                                 type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                placeholder="Enter your email"
+                                placeholder="Nhập địa chỉ email"
                                 required
                             />
                         </div>
 
                         <div className="auth-field">
-                            <label>Password</label>
+                            <label>Mật khẩu</label>
                             <input
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                placeholder="Enter your password"
+                                placeholder="Nhập mật khẩu"
                                 required
                             />
                         </div>
@@ -107,19 +107,19 @@ function Login() {
                             type="submit"
                             disabled={loading}
                         >
-                            {loading ? 'Signing in...' : 'Sign In'}
+                            {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
                         </button>
                     </form>
 
                     <div className="auth-switch">
-                        Don't have an account?
+                        Bạn chưa có tài khoản?
                         {' '}
-                        <Link to="/register">Create account</Link>
+                        <Link to="/register">Tạo tài khoản</Link>
                     </div>
                 </div>
 
                 <p className="auth-footer">
-                    © 2026 Computer Store. All rights reserved.
+                    © 2026 Computer Store. Bảo lưu mọi quyền.
                 </p>
             </div>
 
@@ -130,9 +130,9 @@ function Login() {
                             <span>CS</span>
                         </div>
 
-                        <h2>Welcome back!</h2>
+                        <h2>Chào mừng trở lại!</h2>
                         <p className="role-modal-description">
-                            Choose how you want to continue.
+                            Vui lòng chọn nơi bạn muốn tiếp tục.
                         </p>
 
                         <div className="role-selection">
@@ -156,9 +156,9 @@ function Login() {
                                 </div>
 
                                 <div className="role-card-content">
-                                    <strong>Admin Dashboard</strong>
+                                    <strong>Trang quản trị</strong>
                                     <span>
-                                        Manage products, orders and users
+                                        Quản lý sản phẩm, đơn hàng và người dùng
                                     </span>
                                 </div>
 
@@ -184,9 +184,9 @@ function Login() {
                                 </div>
 
                                 <div className="role-card-content">
-                                    <strong>Customer Store</strong>
+                                    <strong>Cửa hàng mua sắm</strong>
                                     <span>
-                                        Discover products and shop online
+                                        Khám phá sản phẩm và mua sắm trực tuyến
                                     </span>
                                 </div>
 
@@ -195,7 +195,7 @@ function Login() {
                         </div>
 
                         <p className="role-modal-footer">
-                            Select a destination to continue
+                            Chọn một mục để tiếp tục
                         </p>
                     </div>
                 </div>
