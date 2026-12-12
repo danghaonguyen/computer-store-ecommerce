@@ -1,5 +1,11 @@
 
 /* =========================================
+   FONT
+========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
+/* =========================================
    HOME PAGE
 ========================================= */
 
@@ -10,6 +16,17 @@
   margin: 0 auto;
   padding-bottom: 40px;
   color: #172033;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.home-page button,
+.home-page input,
+.home-page textarea,
+.home-page select {
+  font-family: inherit;
 }
 
 /* =========================================
