@@ -26,7 +26,7 @@ const MyReviews = () => {
             setReviews(data);
         } catch (error) {
             toast.error(
-                error.response?.data?.detail || 'Failed to load reviews'
+                error.response?.data?.detail || 'Không thể tải danh sách đánh giá.'
             );
         } finally {
             setIsLoading(false);
@@ -69,10 +69,10 @@ const MyReviews = () => {
             );
 
             handleCancelEdit();
-            toast.success('Review updated successfully');
+            toast.success('Cập nhật đánh giá thành công!');
         } catch (error) {
             toast.error(
-                error.response?.data?.detail || 'Failed to update review'
+                error.response?.data?.detail || 'Không thể cập nhật đánh giá.'
             );
         } finally {
             setIsSubmitting(false);
@@ -80,7 +80,7 @@ const MyReviews = () => {
     };
 
     const handleDeleteReview = async (reviewId) => {
-        if (!window.confirm('Are you sure you want to delete this review?')) {
+        if (!window.confirm('Bạn có chắc chắn muốn xóa đánh giá này không?')) {
             return;
         }
 
@@ -95,22 +95,22 @@ const MyReviews = () => {
                 handleCancelEdit();
             }
 
-            toast.success('Review deleted successfully');
+            toast.success('Xóa đánh giá thành công!');
         } catch (error) {
             toast.error(
-                error.response?.data?.detail || 'Failed to delete review'
+                error.response?.data?.detail || 'Không thể xóa đánh giá.'
             );
         }
     };
 
     const formatDate = (date) => {
-        return new Date(date).toLocaleDateString();
+        return new Date(date).toLocaleDateString('vi-VN');
     };
 
     if (isLoading) {
         return (
             <div className="my-reviews-loading">
-                Loading reviews...
+                Đang tải danh sách đánh giá...
             </div>
         );
     }
@@ -121,17 +121,19 @@ const MyReviews = () => {
                 <div className="my-reviews-header">
                     <div>
                         <span className="my-reviews-subtitle">
-                            CUSTOMER FEEDBACK
+                            PHẢN HỒI KHÁCH HÀNG
                         </span>
-                        <h2>My Reviews</h2>
+
+                        <h2>Đánh giá của tôi</h2>
+
                         <p>
-                            Manage and keep track of your product reviews.
+                            Quản lý và theo dõi các đánh giá sản phẩm của bạn.
                         </p>
                     </div>
 
                     <div className="my-reviews-count">
                         <Star size={18} />
-                        <span>{reviews.length} Reviews</span>
+                        <span>{reviews.length} đánh giá</span>
                     </div>
                 </div>
 
@@ -141,10 +143,11 @@ const MyReviews = () => {
                             <Star size={34} />
                         </div>
 
-                        <h3>You haven't written any reviews yet</h3>
+                        <h3>Bạn chưa viết đánh giá nào</h3>
+
                         <p>
-                            Your product reviews will appear here once
-                            you share your experience.
+                            Những đánh giá sản phẩm của bạn sẽ xuất hiện
+                            tại đây sau khi bạn chia sẻ trải nghiệm mua sắm.
                         </p>
                     </div>
                 ) : (
@@ -158,7 +161,7 @@ const MyReviews = () => {
                                         </h3>
 
                                         <span className="my-review-date">
-                                            Reviewed on {formatDate(review.created_at)}
+                                            Đánh giá ngày {formatDate(review.created_at)}
                                         </span>
                                     </div>
 
@@ -167,19 +170,19 @@ const MyReviews = () => {
                                             type="button"
                                             className="my-review-edit-button"
                                             onClick={() => handleEdit(review)}
-                                            title="Edit review"
-                                            aria-label="Edit review"
+                                            title="Chỉnh sửa đánh giá"
+                                            aria-label="Chỉnh sửa đánh giá"
                                         >
                                             <Pencil size={16} />
-                                            <span>Edit</span>
+                                            <span>Chỉnh sửa</span>
                                         </button>
 
                                         <button
                                             type="button"
                                             className="my-review-delete-button"
                                             onClick={() => handleDeleteReview(review.id)}
-                                            title="Delete review"
-                                            aria-label="Delete review"
+                                            title="Xóa đánh giá"
+                                            aria-label="Xóa đánh giá"
                                         >
                                             <Trash2 size={16} />
                                         </button>
@@ -189,7 +192,7 @@ const MyReviews = () => {
                                 {editingReview?.id === review.id ? (
                                     <div className="my-review-edit">
                                         <label className="my-review-edit-label">
-                                            Your Rating
+                                            Đánh giá của bạn
                                         </label>
 
                                         <div className="my-review-rating">
@@ -199,7 +202,7 @@ const MyReviews = () => {
                                                     key={star}
                                                     onClick={() => setEditRating(star)}
                                                     className={star <= editRating ? 'active' : ''}
-                                                    aria-label={`${star} stars`}
+                                                    aria-label={`${star} sao`}
                                                 >
                                                     <Star
                                                         size={25}
@@ -210,13 +213,13 @@ const MyReviews = () => {
                                         </div>
 
                                         <label className="my-review-edit-label">
-                                            Your Comment
+                                            Nội dung đánh giá
                                         </label>
 
                                         <textarea
                                             value={editComment}
                                             onChange={(e) => setEditComment(e.target.value)}
-                                            placeholder="Write your review..."
+                                            placeholder="Nhập nội dung đánh giá của bạn..."
                                             rows={4}
                                         />
 
@@ -228,7 +231,7 @@ const MyReviews = () => {
                                                 disabled={isSubmitting}
                                             >
                                                 <X size={16} />
-                                                Cancel
+                                                Hủy
                                             </button>
 
                                             <button
@@ -238,7 +241,7 @@ const MyReviews = () => {
                                                 disabled={isSubmitting}
                                             >
                                                 <Save size={16} />
-                                                {isSubmitting ? 'Saving...' : 'Save Changes'}
+                                                {isSubmitting ? 'Đang lưu...' : 'Lưu thay đổi'}
                                             </button>
                                         </div>
                                     </div>
@@ -260,7 +263,7 @@ const MyReviews = () => {
                                         </div>
 
                                         <p className="my-review-comment">
-                                            {review.comment || 'No comment'}
+                                            {review.comment || 'Không có nội dung đánh giá.'}
                                         </p>
 
                                         {review.images?.length > 0 && (
@@ -269,7 +272,7 @@ const MyReviews = () => {
                                                     <img
                                                         key={image.id}
                                                         src={image.image_url}
-                                                        alt="Review"
+                                                        alt="Hình ảnh đánh giá"
                                                     />
                                                 ))}
                                             </div>
