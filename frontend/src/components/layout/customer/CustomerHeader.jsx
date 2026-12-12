@@ -8,8 +8,8 @@ import {
   UserRound,
   ChevronDown,
   Package,
-  Heart,
   Bell,
+  Heart,
   LayoutDashboard,
   Star,
 } from 'lucide-react';
@@ -23,6 +23,7 @@ import './CustomerHeader.css';
 function CustomerHeader() {
   const navigate = useNavigate();
 
+  // Authentication
   const isAuthenticated = useAuthStore(
     (state) => state.isAuthenticated
   );
@@ -31,12 +32,16 @@ function CustomerHeader() {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
 
+  // Dropdown states
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
+  const [activeCategory, setActiveCategory] = useState(null);
 
+  // Catalog data
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
 
+  // Fetch catalog data
   useEffect(() => {
     const fetchCatalogs = async () => {
       try {
@@ -55,30 +60,61 @@ function CustomerHeader() {
     fetchCatalogs();
   }, []);
 
+  // Root categories
+  const rootCategories = categories.filter(
+    (category) => category.parent_id == null
+  );
+
+  // Get child categories
+  const getChildCategories = (parentId) => {
+    return categories.filter(
+      (category) =>
+        category.parent_id != null &&
+        String(category.parent_id) === String(parentId)
+    );
+  };
+
+  // Username
   const username =
     user?.username ||
     user?.full_name ||
     user?.email ||
     'My Account';
 
-  const handleLogout = () => {
-    logout();
-    setIsMenuOpen(false);
-    navigate('/');
+  // Close catalog dropdown
+  const closeCatalogDropdown = () => {
+    setActiveDropdown(null);
+    setActiveCategory(null);
   };
 
+  // Toggle dropdown
+  const toggleDropdown = (dropdown) => {
+    setActiveDropdown((current) => {
+      if (current === dropdown) {
+        setActiveCategory(null);
+        return null;
+      }
+
+      setActiveCategory(null);
+      return dropdown;
+    });
+  };
+
+  // Navigate to category or brand
   const handleCatalogSelect = (type, id) => {
     const queryParam =
       type === 'category' ? 'category_id' : 'brand_id';
 
     navigate(`/products?${queryParam}=${id}`);
-    setActiveDropdown(null);
+
+    closeCatalogDropdown();
   };
 
-  const toggleDropdown = (dropdown) => {
-    setActiveDropdown((current) =>
-      current === dropdown ? null : dropdown
-    );
+  // Logout
+  const handleLogout = () => {
+    logout();
+    setIsMenuOpen(false);
+    navigate('/');
   };
 
   return (
@@ -86,26 +122,38 @@ function CustomerHeader() {
       <div className="header-container">
 
         {/* Brand */}
-        <Link to="/" className="header-brand">
+        <Link
+          to="/"
+          className="header-brand"
+          onClick={closeCatalogDropdown}
+        >
           <h2>COMPUTER STORE</h2>
         </Link>
 
         {/* Navigation */}
         <nav className="header-nav">
-          <Link to="/" className="nav-link">
+
+          {/* Home */}
+          <Link
+            to="/"
+            className="nav-link"
+            onClick={closeCatalogDropdown}
+          >
             Home
           </Link>
 
+          {/* Products */}
           <Link
             to="/products"
             className="nav-link"
-            onClick={() => setActiveDropdown(null)}
+            onClick={closeCatalogDropdown}
           >
             Products
           </Link>
 
-          {/* Categories Dropdown */}
+          {/* Categories */}
           <div className="nav-dropdown">
+
             <button
               type="button"
               className={`nav-dropdown-toggle ${
@@ -115,6 +163,7 @@ function CustomerHeader() {
               aria-expanded={activeDropdown === 'categories'}
             >
               Categories
+
               <ChevronDown
                 size={15}
                 className={
@@ -124,37 +173,76 @@ function CustomerHeader() {
             </button>
 
             {activeDropdown === 'categories' && (
-              <div className="catalog-dropdown">
-                <Link
-                  to="/products"
-                  onClick={() => setActiveDropdown(null)}
-                >
-                  All Categories
-                </Link>
+              <div className="catalog-dropdown category-dropdown">
 
-                {categories.length > 0 ? (
-                  categories.map((category) => (
-                    <button
-                      type="button"
-                      key={category.id}
-                      onClick={() =>
-                        handleCatalogSelect('category', category.id)
-                      }
-                    >
-                      {category.name}
-                    </button>
-                  ))
+                {rootCategories.length > 0 ? (
+                  rootCategories.map((category) => {
+                    const children = getChildCategories(category.id);
+
+                    return (
+                      <div
+                        key={category.id}
+                        className="category-menu-item"
+                        onMouseEnter={() =>
+                          setActiveCategory(category.id)
+                        }
+                      >
+                        {/* Parent Category */}
+                        <button
+                          type="button"
+                          className="category-parent"
+                          onClick={() =>
+                            handleCatalogSelect(
+                              'category',
+                              category.id
+                            )
+                          }
+                        >
+                          {category.name}
+                        </button>
+
+                        {/* Child Categories */}
+                        {children.length > 0 && (
+                          <div
+                            className={`category-submenu ${
+                              String(activeCategory) ===
+                              String(category.id)
+                                ? 'show'
+                                : ''
+                            }`}
+                          >
+                            {children.map((child) => (
+                              <button
+                                type="button"
+                                key={child.id}
+                                onClick={() =>
+                                  handleCatalogSelect(
+                                    'category',
+                                    child.id
+                                  )
+                                }
+                              >
+                                {child.name}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
                 ) : (
                   <span className="catalog-empty">
                     No categories available.
                   </span>
                 )}
+
               </div>
             )}
           </div>
 
-          {/* Brands Dropdown */}
+          {/* Brands */}
           <div className="nav-dropdown">
+
             <button
               type="button"
               className={`nav-dropdown-toggle ${
@@ -164,6 +252,7 @@ function CustomerHeader() {
               aria-expanded={activeDropdown === 'brands'}
             >
               Brands
+
               <ChevronDown
                 size={15}
                 className={
@@ -174,9 +263,10 @@ function CustomerHeader() {
 
             {activeDropdown === 'brands' && (
               <div className="catalog-dropdown">
+
                 <Link
                   to="/products"
-                  onClick={() => setActiveDropdown(null)}
+                  onClick={closeCatalogDropdown}
                 >
                   All Brands
                 </Link>
@@ -198,12 +288,14 @@ function CustomerHeader() {
                     No brands available.
                   </span>
                 )}
+
               </div>
             )}
           </div>
+
         </nav>
 
-        {/* Actions */}
+        {/* Header Actions */}
         <div className="header-actions">
 
           {isAuthenticated ? (
@@ -242,12 +334,14 @@ function CustomerHeader() {
 
               {/* User Menu */}
               <div className="user-menu-wrapper">
+
                 <button
                   type="button"
                   className={`user-menu-button ${
                     isMenuOpen ? 'active' : ''
                   }`}
                   onClick={() => setIsMenuOpen(!isMenuOpen)}
+                  aria-expanded={isMenuOpen}
                 >
                   <span className="user-avatar">
                     <UserRound size={19} />
@@ -271,6 +365,7 @@ function CustomerHeader() {
                     />
 
                     <div className="user-dropdown">
+
                       <div className="dropdown-user-info">
                         <strong>{username}</strong>
                         <span>
@@ -280,6 +375,7 @@ function CustomerHeader() {
 
                       <div className="dropdown-divider" />
 
+                      {/* Profile */}
                       <button
                         type="button"
                         onClick={() => {
@@ -291,6 +387,7 @@ function CustomerHeader() {
                         My Profile
                       </button>
 
+                      {/* Orders */}
                       <button
                         type="button"
                         onClick={() => {
@@ -302,6 +399,7 @@ function CustomerHeader() {
                         My Orders
                       </button>
 
+                      {/* Wishlist */}
                       <button
                         type="button"
                         onClick={() => {
@@ -313,6 +411,7 @@ function CustomerHeader() {
                         My Wishlist
                       </button>
 
+                      {/* Reviews */}
                       <button
                         type="button"
                         onClick={() => {
@@ -326,6 +425,7 @@ function CustomerHeader() {
 
                       <div className="dropdown-divider" />
 
+                      {/* Logout */}
                       <button
                         type="button"
                         className="dropdown-logout"
@@ -334,13 +434,16 @@ function CustomerHeader() {
                         <LogOut size={17} />
                         Logout
                       </button>
+
                     </div>
                   </>
                 )}
+
               </div>
             </>
           ) : (
             <div className="auth-actions">
+
               <Link to="/login" className="login-button">
                 Login
               </Link>
@@ -348,6 +451,7 @@ function CustomerHeader() {
               <Link to="/register" className="register-button">
                 Register
               </Link>
+
             </div>
           )}
 
