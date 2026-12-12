@@ -20,6 +20,14 @@
     padding: 30px 60px;
 }
 
+/* ========================================
+   FOOTER INFO
+======================================== */
+
+.footer-info {
+    flex: 1;
+}
+
 .footer-info h3 {
     margin-bottom: 10px;
     font-size: 20px;
@@ -27,22 +35,100 @@
 }
 
 .footer-info p {
+    max-width: 420px;
     color: #cbd5e1;
     font-size: 14px;
     line-height: 1.6;
 }
 
+/* ========================================
+   FOOTER CONTACT
+======================================== */
+
+.footer-contact {
+    flex: 1;
+}
+
+.footer-contact h4 {
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.footer-contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.footer-contact-item svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #60a5fa;
+}
+
+.footer-contact-item a {
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-contact-item a:hover {
+    color: #60a5fa;
+}
+
+/* ========================================
+   COPYRIGHT
+======================================== */
+
 .footer-copyright {
     color: #cbd5e1;
     font-size: 13px;
+    white-space: nowrap;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 1000px) {
+    .footer-container {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        padding: 30px 35px;
+    }
+
+    .footer-info,
+    .footer-contact {
+        flex: 1 1 40%;
+    }
+
+    .footer-copyright {
+        width: 100%;
+        padding-top: 15px;
+        border-top: 1px solid #334155;
+        text-align: center;
+    }
 }
 
 @media (max-width: 768px) {
     .footer-container {
         flex-direction: column;
         align-items: flex-start;
-        gap: 20px;
+        gap: 24px;
         padding: 24px;
+    }
+
+    .footer-info,
+    .footer-contact {
+        width: 100%;
+        flex: none;
     }
 
     .footer-info h3 {
@@ -50,6 +136,9 @@
     }
 
     .footer-copyright {
+        width: 100%;
         font-size: 12px;
+        white-space: normal;
+        text-align: left;
     }
 }
