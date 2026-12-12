@@ -443,7 +443,7 @@ function Products() {
                     updateCatalogFilter('category_id', '')
                   }
                 >
-                  Tất cả danh mục
+                  Tất cả sản phẩm
                 </button>
 
                 {rootCategories.map((rootCategory) => {
