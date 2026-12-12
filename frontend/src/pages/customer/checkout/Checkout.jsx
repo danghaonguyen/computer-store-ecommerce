@@ -54,8 +54,13 @@ function Checkout() {
     0
   );
 
-  const formatPrice = (price) =>
-    `${Number(price).toLocaleString('vi-VN')} ₫`;
+  const formatPrice = (price) => {
+    if (price === null || price === undefined) {
+      return 'Chưa cập nhật';
+    }
+
+    return `${Number(price).toLocaleString('vi-VN')} đ`;
+  };
 
   const getErrorMessage = (error) => {
     const detail = error.response?.data?.detail;
@@ -68,7 +73,7 @@ function Checkout() {
       return detail;
     }
 
-    return 'Something went wrong. Please try again.';
+    return 'Đã xảy ra lỗi. Vui lòng thử lại.';
   };
 
   const handleChange = (event) => {
@@ -88,7 +93,7 @@ function Checkout() {
     const code = formData.coupon_code.trim();
 
     if (!code) {
-      toast.error('Please enter a coupon code.');
+      toast.error('Vui lòng nhập mã giảm giá.');
       return;
     }
 
@@ -101,7 +106,7 @@ function Checkout() {
       });
 
       setAppliedCoupon(result);
-      toast.success('Coupon applied successfully!');
+      toast.success('Áp dụng mã giảm giá thành công!');
     } catch (error) {
       setAppliedCoupon(null);
       toast.error(getErrorMessage(error));
@@ -114,7 +119,7 @@ function Checkout() {
     event.preventDefault();
 
     if (items.length === 0) {
-      toast.error('Your cart is empty.');
+      toast.error('Giỏ hàng của bạn đang trống.');
       return;
     }
 
@@ -145,14 +150,14 @@ function Checkout() {
       setPayment(createdPayment);
       setPaymentStatus(createdPayment.payment_status);
 
-      toast.success('Order placed successfully!');
+      toast.success('Đặt hàng thành công!');
     } catch (error) {
       const message = getErrorMessage(error);
 
       if (createdOrder) {
         setPaymentError(message);
         toast.error(
-          'Your order was created, but payment initialization failed.'
+          'Đơn hàng đã được tạo nhưng không thể khởi tạo thanh toán.'
         );
       } else {
         setOrderError(message);
@@ -165,7 +170,7 @@ function Checkout() {
 
   const handlePayWithZaloPay = () => {
     if (!payment?.payment_url || !payment?.transaction_id) {
-      toast.error('ZaloPay payment information is not available.');
+      toast.error('Không tìm thấy thông tin thanh toán ZaloPay.');
       return;
     }
 
@@ -188,11 +193,11 @@ function Checkout() {
       setPaymentStatus(result.payment_status);
 
       if (result.payment_status === 'SUCCESS') {
-        toast.success('Payment completed successfully!');
+        toast.success('Thanh toán thành công!');
       } else if (result.payment_status === 'FAILED') {
-        toast.error('Payment failed.');
+        toast.error('Thanh toán thất bại.');
       } else {
-        toast('Payment is still pending.');
+        toast('Giao dịch vẫn đang được xử lý.');
       }
     } catch (error) {
       toast.error(getErrorMessage(error));
@@ -206,7 +211,7 @@ function Checkout() {
       <div className="checkout-page">
         <div className="checkout-loading">
           <div className="checkout-spinner" />
-          <p>Loading checkout...</p>
+          <p>Đang tải thông tin thanh toán...</p>
         </div>
       </div>
     );
@@ -226,47 +231,47 @@ function Checkout() {
 
           <span className="checkout-eyebrow">
             {paymentStatus === 'SUCCESS'
-              ? 'Payment completed'
-              : 'Order confirmation'}
+              ? 'Thanh toán hoàn tất'
+              : 'Xác nhận đơn hàng'}
           </span>
 
           <h1>
             {paymentStatus === 'SUCCESS'
-              ? 'Payment Successful!'
-              : 'Order Created Successfully!'}
+              ? 'Thanh toán thành công!'
+              : 'Tạo đơn hàng thành công!'}
           </h1>
 
           <p className="checkout-success-description">
             {paymentStatus === 'SUCCESS'
-              ? 'Thank you for your purchase. Your payment has been completed.'
-              : 'Your order has been created. Please complete the payment to finish your purchase.'}
+              ? 'Cảm ơn bạn đã mua hàng. Thanh toán của bạn đã được hoàn tất.'
+              : 'Đơn hàng của bạn đã được tạo. Vui lòng hoàn tất thanh toán để hoàn thành quá trình mua hàng.'}
           </p>
 
           <div className="checkout-success-info">
             <div className="checkout-success-row">
-              <span>Order Number</span>
+              <span>Mã đơn hàng</span>
               <strong>{order.order_number}</strong>
             </div>
 
             <div className="checkout-success-row">
-              <span>Order Status</span>
+              <span>Trạng thái đơn hàng</span>
               <strong>{order.status}</strong>
             </div>
 
             <div className="checkout-success-row">
-              <span>Total Amount</span>
+              <span>Tổng tiền</span>
               <strong>{formatPrice(order.total_amount)}</strong>
             </div>
 
             {payment && (
               <>
                 <div className="checkout-success-row">
-                  <span>Payment Status</span>
+                  <span>Trạng thái thanh toán</span>
                   <strong>{paymentStatus}</strong>
                 </div>
 
                 <div className="checkout-success-row">
-                  <span>Transaction Code</span>
+                  <span>Mã giao dịch</span>
                   <strong>{payment.transaction_code}</strong>
                 </div>
               </>
@@ -275,7 +280,7 @@ function Checkout() {
 
           {paymentError && (
             <div className="checkout-payment-error">
-              <strong>Payment initialization failed</strong>
+              <strong>Khởi tạo thanh toán thất bại</strong>
               <p>{paymentError}</p>
             </div>
           )}
@@ -284,26 +289,25 @@ function Checkout() {
             <div className="checkout-payment">
               <div className="checkout-payment-heading">
                 <div>
-                  <span className="checkout-eyebrow">Payment method</span>
-                  <h2>ZaloPay Payment</h2>
+                  <span className="checkout-eyebrow">Phương thức thanh toán</span>
+                  <h2>Thanh toán qua ZaloPay</h2>
                 </div>
                 <span className="checkout-zalopay-label">ZaloPay</span>
               </div>
 
               <div className="checkout-payment-amount">
-                <span>Payment amount</span>
+                <span>Số tiền thanh toán</span>
                 <strong>{formatPrice(payment.amount)}</strong>
               </div>
 
               {paymentStatus === 'FAILED' ? (
                 <p className="checkout-payment-message">
-                  Your payment failed. Please review your order or contact
-                  support.
+                  Thanh toán thất bại. Vui lòng kiểm tra lại đơn hàng hoặc liên hệ bộ phận hỗ trợ.
                 </p>
               ) : (
                 <>
                   <p className="checkout-payment-message">
-                    Continue to ZaloPay to complete your payment.
+                    Tiếp tục đến ZaloPay để hoàn tất thanh toán.
                   </p>
 
                   <div className="checkout-payment-actions">
@@ -312,7 +316,7 @@ function Checkout() {
                       className="checkout-submit-button"
                       onClick={handlePayWithZaloPay}
                     >
-                      Pay with ZaloPay
+                      Thanh toán bằng ZaloPay
                     </button>
 
                     <button
@@ -322,8 +326,8 @@ function Checkout() {
                       disabled={isCheckingPayment}
                     >
                       {isCheckingPayment
-                        ? 'Checking Payment...'
-                        : 'Check Payment Status'}
+                        ? 'Đang kiểm tra thanh toán...'
+                        : 'Kiểm tra trạng thái thanh toán'}
                     </button>
                   </div>
                 </>
@@ -333,14 +337,14 @@ function Checkout() {
 
           {paymentStatus === 'SUCCESS' && (
             <Link to="/products" className="checkout-submit-button">
-              Continue Shopping
+              Tiếp tục mua sắm
             </Link>
           )}
 
           {!payment && (
             <div className="checkout-payment-error">
-              Your order has been created, but payment could not be initialized.
-              Please contact support before attempting another payment.
+              Đơn hàng đã được tạo nhưng không thể khởi tạo thanh toán.
+              Vui lòng liên hệ bộ phận hỗ trợ trước khi thực hiện thanh toán khác.
             </div>
           )}
         </div>
@@ -353,15 +357,15 @@ function Checkout() {
       <div className="checkout-page">
         <div className="checkout-empty">
           <div className="checkout-empty-icon">🛒</div>
-          <h1>Your cart is empty</h1>
-          <p>Add some products to your cart before checking out.</p>
+          <h1>Giỏ hàng đang trống</h1>
+          <p>Vui lòng thêm sản phẩm vào giỏ hàng trước khi thanh toán.</p>
 
           <Link to="/products" className="checkout-submit-button">
-            Browse Products
+            Khám phá sản phẩm
           </Link>
 
           <Link to="/cart" className="checkout-back-link">
-            Back to Cart
+            Quay lại giỏ hàng
           </Link>
         </div>
       </div>
@@ -372,23 +376,18 @@ function Checkout() {
     <div className="checkout-page">
       <div className="checkout-container">
         <div className="checkout-breadcrumb">
-          <Link to="/">Home</Link>
+          <Link to="/">Trang chủ</Link>
           <span>/</span>
-          <Link to="/cart">Shopping Cart</Link>
+          <Link to="/cart">Giỏ hàng</Link>
           <span>/</span>
-          <span>Checkout</span>
+          <span>Thanh toán</span>
         </div>
 
         <div className="checkout-heading">
           <div>
-            <span className="checkout-eyebrow">Almost there</span>
-            <h1>Checkout</h1>
-            <p>Complete your information to place your order.</p>
-          </div>
-
-          <div className="checkout-secure-label">
-            <span>✓</span>
-            Secure checkout
+            <span className="checkout-eyebrow">Sắp hoàn tất</span>
+            <h1>Thanh toán</h1>
+            <p>Vui lòng điền đầy đủ thông tin để đặt hàng.</p>
           </div>
         </div>
 
@@ -404,14 +403,14 @@ function Checkout() {
               <div className="checkout-section-heading">
                 <span className="checkout-section-number">01</span>
                 <div>
-                  <h2>Shipping Information</h2>
-                  <p>Where should we deliver your order?</p>
+                  <h2>Thông tin giao hàng</h2>
+                  <p>Đơn hàng sẽ được giao đến địa chỉ nào?</p>
                 </div>
               </div>
 
               <div className="checkout-fields-grid">
                 <div className="checkout-field">
-                  <label htmlFor="recipient_name">Recipient Name *</label>
+                  <label htmlFor="recipient_name">Họ và tên người nhận *</label>
                   <input
                     id="recipient_name"
                     name="recipient_name"
@@ -421,12 +420,12 @@ function Checkout() {
                     minLength={1}
                     maxLength={100}
                     required
-                    placeholder="Enter recipient name"
+                    placeholder="Nhập họ và tên người nhận"
                   />
                 </div>
 
                 <div className="checkout-field">
-                  <label htmlFor="recipient_phone">Phone Number *</label>
+                  <label htmlFor="recipient_phone">Số điện thoại *</label>
                   <input
                     id="recipient_phone"
                     name="recipient_phone"
@@ -436,13 +435,13 @@ function Checkout() {
                     minLength={10}
                     maxLength={15}
                     required
-                    placeholder="Enter phone number"
+                    placeholder="Nhập số điện thoại"
                   />
                 </div>
 
                 <div className="checkout-field">
                   <label htmlFor="shipping_province">
-                    Province / City *
+                    Tỉnh / Thành phố *
                   </label>
                   <input
                     id="shipping_province"
@@ -452,12 +451,12 @@ function Checkout() {
                     onChange={handleChange}
                     maxLength={100}
                     required
-                    placeholder="Province / City"
+                    placeholder="Nhập tỉnh / thành phố"
                   />
                 </div>
 
                 <div className="checkout-field">
-                  <label htmlFor="shipping_district">District *</label>
+                  <label htmlFor="shipping_district">Quận / Huyện *</label>
                   <input
                     id="shipping_district"
                     name="shipping_district"
@@ -466,12 +465,12 @@ function Checkout() {
                     onChange={handleChange}
                     maxLength={100}
                     required
-                    placeholder="District"
+                    placeholder="Nhập quận / huyện"
                   />
                 </div>
 
                 <div className="checkout-field">
-                  <label htmlFor="shipping_ward">Ward *</label>
+                  <label htmlFor="shipping_ward">Phường / Xã *</label>
                   <input
                     id="shipping_ward"
                     name="shipping_ward"
@@ -480,12 +479,12 @@ function Checkout() {
                     onChange={handleChange}
                     maxLength={100}
                     required
-                    placeholder="Ward"
+                    placeholder="Nhập phường / xã"
                   />
                 </div>
 
                 <div className="checkout-field">
-                  <label htmlFor="shipping_address">Street Address *</label>
+                  <label htmlFor="shipping_address">Địa chỉ cụ thể *</label>
                   <input
                     id="shipping_address"
                     name="shipping_address"
@@ -494,12 +493,12 @@ function Checkout() {
                     onChange={handleChange}
                     maxLength={255}
                     required
-                    placeholder="House number, street name..."
+                    placeholder="Số nhà, tên đường..."
                   />
                 </div>
 
                 <div className="checkout-field checkout-field-full">
-                  <label htmlFor="note">Order Note</label>
+                  <label htmlFor="note">Ghi chú đơn hàng</label>
                   <textarea
                     id="note"
                     name="note"
@@ -507,7 +506,7 @@ function Checkout() {
                     onChange={handleChange}
                     maxLength={255}
                     rows={3}
-                    placeholder="Additional information (optional)"
+                    placeholder="Thông tin bổ sung (không bắt buộc)"
                   />
                 </div>
               </div>
@@ -517,8 +516,8 @@ function Checkout() {
               <div className="checkout-section-heading">
                 <span className="checkout-section-number">02</span>
                 <div>
-                  <h2>Discount Code</h2>
-                  <p>Have a coupon? Apply it to your order.</p>
+                  <h2>Mã giảm giá</h2>
+                  <p>Bạn có mã giảm giá? Hãy áp dụng cho đơn hàng.</p>
                 </div>
               </div>
 
@@ -530,7 +529,7 @@ function Checkout() {
                   value={formData.coupon_code}
                   onChange={handleChange}
                   maxLength={50}
-                  placeholder="Enter coupon code"
+                  placeholder="Nhập mã giảm giá"
                 />
 
                 <button
@@ -540,7 +539,7 @@ function Checkout() {
                     isValidatingCoupon || !formData.coupon_code.trim()
                   }
                 >
-                  {isValidatingCoupon ? 'Checking...' : 'Apply Coupon'}
+                  {isValidatingCoupon ? 'Đang kiểm tra...' : 'Áp dụng mã'}
                 </button>
               </div>
 
@@ -549,7 +548,7 @@ function Checkout() {
                   <span>✓</span>
                   <div>
                     <strong>{appliedCoupon.code}</strong>
-                    <p>Coupon applied successfully!</p>
+                    <p>Áp dụng mã giảm giá thành công!</p>
                   </div>
                 </div>
               )}
@@ -559,8 +558,8 @@ function Checkout() {
           <aside className="checkout-summary">
             <div className="checkout-summary-heading">
               <div>
-                <h2>Order Summary</h2>
-                <p>{items.length} item(s) in your order</p>
+                <h2>Tóm tắt đơn hàng</h2>
+                <p>{items.length} sản phẩm trong đơn hàng</p>
               </div>
             </div>
 
@@ -569,10 +568,10 @@ function Checkout() {
                 <div className="checkout-summary-item" key={item.id}>
                   <div className="checkout-summary-item-info">
                     <h3>
-                      {item.product_variant.variant_name || 'Product Variant'}
+                      {item.product_variant.variant_name || 'Phiên bản sản phẩm'}
                     </h3>
-                    <p>SKU: {item.product_variant.sku}</p>
-                    <span>Qty: {item.quantity}</span>
+                    <p>Mã SKU: {item.product_variant.sku}</p>
+                    <span>Số lượng: {item.quantity}</span>
                   </div>
 
                   <strong>
@@ -586,19 +585,19 @@ function Checkout() {
 
             <div className="checkout-summary-calculation">
               <div className="checkout-summary-row">
-                <span>Subtotal</span>
+                <span>Tạm tính</span>
                 <strong>{formatPrice(subtotal)}</strong>
               </div>
 
               <div className="checkout-summary-row">
-                <span>Shipping Fee</span>
+                <span>Phí vận chuyển</span>
                 <strong className="checkout-summary-muted">
-                  Calculated by server
+                  Do hệ thống tính toán
                 </strong>
               </div>
 
               <div className="checkout-summary-row">
-                <span>Discount</span>
+                <span>Giảm giá</span>
                 <strong className="checkout-discount">
                   {appliedCoupon
                     ? `-${formatPrice(appliedCoupon.discount_amount)}`
@@ -608,7 +607,7 @@ function Checkout() {
             </div>
 
             <div className="checkout-summary-total">
-              <span>Estimated Total</span>
+              <span>Tổng tiền dự kiến</span>
               <strong>
                 {formatPrice(
                   appliedCoupon
@@ -619,8 +618,7 @@ function Checkout() {
             </div>
 
             <p className="checkout-summary-note">
-              Final shipping fee, discount and total will be calculated by
-              the server.
+              Phí vận chuyển, mức giảm giá và tổng tiền cuối cùng sẽ được hệ thống tính toán.
             </p>
 
             <button
@@ -628,17 +626,12 @@ function Checkout() {
               className="checkout-submit-button"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Placing Order...' : 'Place Order'}
+              {isSubmitting ? 'Đang tạo đơn hàng...' : 'Đặt hàng'}
             </button>
 
             <Link to="/cart" className="checkout-back-link">
-              Back to Cart
+              Quay lại giỏ hàng
             </Link>
-
-            <div className="checkout-trust-note">
-              <span>✓</span>
-              Your order information is securely processed.
-            </div>
           </aside>
         </form>
       </div>
