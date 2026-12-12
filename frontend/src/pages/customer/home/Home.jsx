@@ -19,7 +19,7 @@ import './Home.css';
 
 const MAX_PRODUCTS = 4;
 
-// Image component with fallback icon
+// Component hiển thị hình ảnh, tự động thay bằng icon nếu ảnh bị lỗi
 function ImageWithFallback({
   src,
   alt,
@@ -46,7 +46,7 @@ function ImageWithFallback({
       ) : (
         <img
           src={src}
-          alt={alt || 'Product image'}
+          alt={alt || 'Hình ảnh sản phẩm'}
           onError={() => setHasError(true)}
         />
       )}
@@ -54,6 +54,7 @@ function ImageWithFallback({
   );
 }
 
+// Định dạng giá tiền Việt Nam
 const formatPrice = (price) => {
   return new Intl.NumberFormat('vi-VN', {
     style: 'currency',
@@ -61,7 +62,7 @@ const formatPrice = (price) => {
   }).format(Number(price) || 0);
 };
 
-// Get primary product image, otherwise use the first image by sort_order
+// Lấy hình ảnh chính của sản phẩm, nếu không có thì lấy ảnh theo thứ tự sắp xếp
 function getProductImage(product) {
   const images = [...(product.images || [])];
 
@@ -84,6 +85,7 @@ function getProductImage(product) {
     })[0] || null;
 }
 
+// Thẻ sản phẩm
 function HomeProductCard({ product }) {
   const productImage = getProductImage(product);
 
@@ -97,14 +99,14 @@ function HomeProductCard({ product }) {
         alt={productImage?.alt_text || product.name}
         className="home-product-image"
         iconSize={62}
-        badge="Computer Component"
+        badge="Linh kiện máy tính"
       />
 
       <div className="home-product-info">
         <h3>{product.name}</h3>
 
         <p>
-          {product.description || 'No description available.'}
+          {product.description || 'Chưa có mô tả cho sản phẩm này.'}
         </p>
 
         <div className="home-product-bottom">
@@ -134,7 +136,7 @@ function Home() {
   const [categoryError, setCategoryError] = useState('');
   const [brandError, setBrandError] = useState('');
 
-  // Fetch products
+  // Lấy danh sách sản phẩm
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -142,7 +144,7 @@ function Home() {
         setProducts(Array.isArray(data) ? data : []);
       } catch (err) {
         setError(
-          err.response?.data?.detail || 'Failed to load products.'
+          err.response?.data?.detail || 'Không thể tải danh sách sản phẩm.'
         );
       } finally {
         setIsLoading(false);
@@ -152,7 +154,7 @@ function Home() {
     fetchProducts();
   }, []);
 
-  // Fetch categories
+  // Lấy danh sách danh mục
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -160,7 +162,7 @@ function Home() {
         setCategories(Array.isArray(data) ? data : []);
       } catch (err) {
         setCategoryError(
-          err.response?.data?.detail || 'Failed to load categories.'
+          err.response?.data?.detail || 'Không thể tải danh sách danh mục.'
         );
       } finally {
         setIsCategoriesLoading(false);
@@ -170,7 +172,7 @@ function Home() {
     fetchCategories();
   }, []);
 
-  // Fetch brands
+  // Lấy danh sách thương hiệu
   useEffect(() => {
     const fetchBrands = async () => {
       try {
@@ -178,7 +180,7 @@ function Home() {
         setBrands(Array.isArray(data) ? data : []);
       } catch (err) {
         setBrandError(
-          err.response?.data?.detail || 'Failed to load brands.'
+          err.response?.data?.detail || 'Không thể tải danh sách thương hiệu.'
         );
       } finally {
         setIsBrandsLoading(false);
@@ -188,12 +190,19 @@ function Home() {
     fetchBrands();
   }, []);
 
-  // Featured products
+  // Chỉ lấy danh mục gốc (parent_id = null)
+  const rootCategories = useMemo(() => {
+    return categories.filter(
+      (category) => category.parent_id === null
+    );
+  }, [categories]);
+
+  // Danh sách sản phẩm nổi bật
   const featuredProducts = useMemo(() => {
     return products.slice(0, MAX_PRODUCTS);
   }, [products]);
 
-  // Latest products
+  // Danh sách sản phẩm mới nhất
   const latestProducts = useMemo(() => {
     return [...products]
       .sort((a, b) => {
@@ -209,12 +218,12 @@ function Home() {
       .slice(0, MAX_PRODUCTS);
   }, [products]);
 
-  // Reusable product section
+  // Hàm hiển thị danh sách sản phẩm dùng chung
   const renderProductSection = (items) => {
     if (isLoading) {
       return (
         <p className="home-products-message">
-          Loading products...
+          Đang tải danh sách sản phẩm...
         </p>
       );
     }
@@ -230,7 +239,7 @@ function Home() {
     if (items.length === 0) {
       return (
         <p className="home-products-message">
-          No products available.
+          Hiện chưa có sản phẩm nào.
         </p>
       );
     }
@@ -250,32 +259,31 @@ function Home() {
   return (
     <div className="home-page">
 
-      {/* Hero */}
+      {/* Banner chính */}
       <section className="hero">
         <div className="hero-content">
           <span className="hero-label">
-            YOUR PC BUILDING DESTINATION
+            ĐIỂM ĐẾN DÀNH CHO NHỮNG NGƯỜI ĐAM MÊ PC
           </span>
 
           <h1>
-            Build Your
-            <span> Dream PC.</span>
+            Xây dựng
+            <span> PC trong mơ.</span>
           </h1>
 
           <p className="hero-description">
-            Discover high-quality computer components and
-            accessories. Everything you need to create your
-            perfect setup starts here.
+            Khám phá các linh kiện máy tính và phụ kiện chất lượng.
+            Mọi thứ bạn cần để xây dựng bộ PC hoàn hảo đều có tại đây.
           </p>
 
           <div className="hero-actions">
             <Link to="/products" className="hero-shop-button">
-              Shop Now
+              Mua sắm ngay
               <ArrowRight size={18} />
             </Link>
 
             <Link to="/products" className="hero-explore-link">
-              Explore Products
+              Khám phá sản phẩm
               <ChevronRight size={17} />
             </Link>
           </div>
@@ -283,12 +291,12 @@ function Home() {
           <div className="hero-features">
             <div>
               <ShieldCheck size={19} />
-              <span>Quality Products</span>
+              <span>Sản phẩm chất lượng</span>
             </div>
 
             <div>
               <Truck size={19} />
-              <span>Convenient Shopping</span>
+              <span>Mua sắm tiện lợi</span>
             </div>
           </div>
         </div>
@@ -296,45 +304,45 @@ function Home() {
         <div className="hero-image">
           <img
             src="/images/banner-pc.png"
-            alt="Gaming PC setup"
+            alt="Bộ máy tính gaming"
           />
         </div>
 
         <div className="hero-decoration" />
       </section>
 
-      {/* Categories */}
+      {/* Danh mục gốc */}
       <section className="categories home-section">
         <div className="section-heading">
           <div>
             <span className="section-eyebrow">
-              FIND YOUR COMPONENTS
+              TÌM KIẾM LINH KIỆN BẠN CẦN
             </span>
-            <h2>Shop by Category</h2>
-            <p>Explore our computer hardware collection.</p>
+            <h2>Mua sắm theo danh mục</h2>
+            <p>Khám phá các danh mục sản phẩm chính.</p>
           </div>
 
           <Link to="/products" className="section-view-all">
-            View All Products
+            Xem tất cả sản phẩm
             <ArrowRight size={17} />
           </Link>
         </div>
 
         {isCategoriesLoading ? (
           <p className="home-products-message">
-            Loading categories...
+            Đang tải danh mục...
           </p>
         ) : categoryError ? (
           <p className="home-products-message error">
             {categoryError}
           </p>
-        ) : categories.length === 0 ? (
+        ) : rootCategories.length === 0 ? (
           <p className="home-products-message">
-            No categories available.
+            Hiện chưa có danh mục nào.
           </p>
         ) : (
           <div className="category-list">
-            {categories.map((category) => (
+            {rootCategories.map((category) => (
               <Link
                 to={`/products?category_id=${category.id}`}
                 className="category-card"
@@ -350,7 +358,7 @@ function Home() {
                 <div className="category-info">
                   <h3>{category.name}</h3>
                   <p>
-                    {category.description || 'Explore products'}
+                    {category.description || 'Khám phá các sản phẩm'}
                   </p>
                 </div>
 
@@ -364,26 +372,26 @@ function Home() {
         )}
       </section>
 
-      {/* Brands */}
+      {/* Thương hiệu */}
       <section className="home-brands home-section">
         <div className="section-heading">
           <div>
             <span className="section-eyebrow">
-              OUR PARTNERS
+              ĐỐI TÁC CỦA CHÚNG TÔI
             </span>
-            <h2>Shop by Brand</h2>
-            <p>Explore products from popular brands.</p>
+            <h2>Mua sắm theo thương hiệu</h2>
+            <p>Khám phá sản phẩm từ các thương hiệu nổi tiếng.</p>
           </div>
 
           <Link to="/products" className="section-view-all">
-            View All Products
+            Xem tất cả sản phẩm
             <ArrowRight size={17} />
           </Link>
         </div>
 
         {isBrandsLoading ? (
           <p className="home-products-message">
-            Loading brands...
+            Đang tải thương hiệu...
           </p>
         ) : brandError ? (
           <p className="home-products-message error">
@@ -391,7 +399,7 @@ function Home() {
           </p>
         ) : brands.length === 0 ? (
           <p className="home-products-message">
-            No brands available.
+            Hiện chưa có thương hiệu nào.
           </p>
         ) : (
           <div className="brand-list">
@@ -415,19 +423,19 @@ function Home() {
         )}
       </section>
 
-      {/* Featured Products */}
+      {/* Sản phẩm nổi bật */}
       <section className="featured-products home-section">
         <div className="section-heading">
           <div>
             <span className="section-eyebrow">
-              HANDPICKED FOR YOU
+              ĐƯỢC LỰA CHỌN DÀNH RIÊNG CHO BẠN
             </span>
-            <h2>Featured Products</h2>
-            <p>Discover products selected from our collection.</p>
+            <h2>Sản phẩm nổi bật</h2>
+            <p>Khám phá những sản phẩm tiêu biểu trong cửa hàng.</p>
           </div>
 
           <Link to="/products" className="section-view-all">
-            View All Products
+            Xem tất cả sản phẩm
             <ArrowRight size={17} />
           </Link>
         </div>
@@ -435,7 +443,7 @@ function Home() {
         {renderProductSection(featuredProducts)}
       </section>
 
-      {/* Benefits */}
+      {/* Lợi ích khi mua sắm */}
       <section className="home-benefits">
         <div className="benefit-item">
           <div className="benefit-icon">
@@ -443,8 +451,8 @@ function Home() {
           </div>
 
           <div>
-            <h3>Quality Components</h3>
-            <p>Explore computer hardware for your setup.</p>
+            <h3>Linh kiện chất lượng</h3>
+            <p>Khám phá các linh kiện máy tính phù hợp với nhu cầu của bạn.</p>
           </div>
         </div>
 
@@ -454,8 +462,8 @@ function Home() {
           </div>
 
           <div>
-            <h3>Easy Shopping</h3>
-            <p>A convenient way to find your PC components.</p>
+            <h3>Mua sắm tiện lợi</h3>
+            <p>Dễ dàng tìm kiếm và lựa chọn linh kiện máy tính.</p>
           </div>
         </div>
 
@@ -465,25 +473,25 @@ function Home() {
           </div>
 
           <div>
-            <h3>Customer Support</h3>
-            <p>We're here to help with your shopping experience.</p>
+            <h3>Hỗ trợ khách hàng</h3>
+            <p>Luôn sẵn sàng hỗ trợ trong quá trình mua sắm của bạn.</p>
           </div>
         </div>
       </section>
 
-      {/* Latest Products */}
+      {/* Sản phẩm mới nhất */}
       <section className="latest-products home-section">
         <div className="section-heading">
           <div>
             <span className="section-eyebrow">
-              JUST ARRIVED
+              SẢN PHẨM VỪA CẬP NHẬT
             </span>
-            <h2>Latest Products</h2>
-            <p>Check out the newest additions to our store.</p>
+            <h2>Sản phẩm mới nhất</h2>
+            <p>Cập nhật những sản phẩm mới được thêm vào cửa hàng.</p>
           </div>
 
           <Link to="/products" className="section-view-all">
-            View All Products
+            Xem tất cả sản phẩm
             <ArrowRight size={17} />
           </Link>
         </div>
@@ -491,25 +499,25 @@ function Home() {
         {renderProductSection(latestProducts)}
       </section>
 
-      {/* CTA */}
+      {/* Banner kêu gọi mua sắm */}
       <section className="cta-banner">
         <div className="cta-content">
           <span className="section-eyebrow">
-            START YOUR BUILD
+            BẮT ĐẦU XÂY DỰNG PC CỦA BẠN
           </span>
 
           <h2>
-            Ready to Build Your
-            <span> Dream PC?</span>
+            Sẵn sàng xây dựng
+            <span> PC trong mơ?</span>
           </h2>
 
           <p>
-            Find the components you need and bring your ideal
-            computer setup to life.
+            Tìm kiếm những linh kiện phù hợp và hiện thực hóa
+            bộ máy tính mà bạn mong muốn.
           </p>
 
           <Link to="/products" className="cta-shop-button">
-            Explore Products
+            Khám phá sản phẩm
             <ArrowRight size={18} />
           </Link>
         </div>
