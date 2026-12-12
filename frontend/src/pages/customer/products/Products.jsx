@@ -10,6 +10,7 @@ import {
   Monitor,
   ShoppingBag,
   X,
+  ChevronDown,
 } from 'lucide-react';
 
 import productService from '../../../services/customer/productService';
@@ -21,11 +22,67 @@ import './Products.css';
 const ITEMS_PER_PAGE = 6;
 
 const PRICE_RANGES = [
-  { value: 'under-100', label: 'Under $100' },
-  { value: '100-500', label: '$100 - $500' },
-  { value: '500-1000', label: '$500 - $1,000' },
-  { value: 'above-1000', label: 'Above $1,000' },
+  {
+    value: '50-100',
+    label: '50.000đ - 100.000đ',
+    min: 50000,
+    max: 100000,
+  },
+  {
+    value: '100-200',
+    label: '100.000đ - 200.000đ',
+    min: 100000,
+    max: 200000,
+  },
+  {
+    value: '200-500',
+    label: '200.000đ - 500.000đ',
+    min: 200000,
+    max: 500000,
+  },
+  {
+    value: '600-1000',
+    label: '600.000đ - 1.000.000đ',
+    min: 600000,
+    max: 1000000,
+  },
+  {
+    value: '1500-above',
+    label: 'Từ 1.500.000đ trở lên',
+    min: 1500000,
+    max: Infinity,
+  },
 ];
+
+const formatPrice = (price) => {
+  return new Intl.NumberFormat('vi-VN', {
+    style: 'currency',
+    currency: 'VND',
+    maximumFractionDigits: 0,
+  }).format(Number(price) || 0);
+};
+
+// Lấy toàn bộ ID danh mục con và các cấp bên dưới của một danh mục.
+function getCategoryAndDescendantIds(categoryId, categories) {
+  const result = new Set([String(categoryId)]);
+
+  const findChildren = (parentId) => {
+    categories.forEach((category) => {
+      if (
+        category.parent_id != null &&
+        String(category.parent_id) === String(parentId) &&
+        !result.has(String(category.id))
+      ) {
+        result.add(String(category.id));
+        findChildren(category.id);
+      }
+    });
+  };
+
+  findChildren(categoryId);
+
+  return result;
+}
 
 function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -45,14 +102,17 @@ function Products() {
   const [sortBy, setSortBy] = useState('default');
   const [currentPage, setCurrentPage] = useState(1);
 
+  const [expandedCategoryId, setExpandedCategoryId] = useState(null);
+
+  // Lấy danh sách sản phẩm.
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const data = await productService.getProducts();
-        setProducts(data);
+        setProducts(Array.isArray(data) ? data : []);
       } catch (err) {
         setError(
-          err.response?.data?.detail || 'Failed to load products.'
+          err.response?.data?.detail || 'Không thể tải danh sách sản phẩm.'
         );
       } finally {
         setIsLoading(false);
@@ -62,6 +122,7 @@ function Products() {
     fetchProducts();
   }, []);
 
+  // Lấy danh mục và thương hiệu.
   useEffect(() => {
     const fetchCatalogs = async () => {
       const [categoryResult, brandResult] = await Promise.allSettled([
@@ -70,21 +131,33 @@ function Products() {
       ]);
 
       if (categoryResult.status === 'fulfilled') {
-        setCategories(categoryResult.value);
+        setCategories(
+          Array.isArray(categoryResult.value)
+            ? categoryResult.value
+            : []
+        );
       }
 
       if (brandResult.status === 'fulfilled') {
-        setBrands(brandResult.value);
+        setBrands(
+          Array.isArray(brandResult.value)
+            ? brandResult.value
+            : []
+        );
       }
     };
 
     fetchCatalogs();
   }, []);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedCategoryId, selectedBrandId]);
+  // Chỉ lấy danh mục gốc.
+  const rootCategories = useMemo(() => {
+    return categories.filter(
+      (category) => category.parent_id == null
+    );
+  }, [categories]);
 
+  // Tìm danh mục và thương hiệu đang được chọn.
   const selectedCategory = categories.find(
     (category) => String(category.id) === selectedCategoryId
   );
@@ -93,6 +166,7 @@ function Products() {
     (brand) => String(brand.id) === selectedBrandId
   );
 
+  // Cập nhật bộ lọc trên URL.
   const updateCatalogFilter = (key, value) => {
     const nextParams = new URLSearchParams(searchParams);
 
@@ -106,6 +180,36 @@ function Products() {
     setCurrentPage(1);
   };
 
+  // Chọn hoặc bỏ chọn danh mục.
+  const handleCategorySelect = (categoryId) => {
+    updateCatalogFilter(
+      'category_id',
+      selectedCategoryId === String(categoryId)
+        ? ''
+        : String(categoryId)
+    );
+  };
+
+  // Mở hoặc đóng danh mục con.
+  const handleToggleCategory = (categoryId) => {
+    setExpandedCategoryId((prev) =>
+      String(prev) === String(categoryId)
+        ? null
+        : categoryId
+    );
+  };
+
+  // Chọn hoặc bỏ chọn thương hiệu.
+  const handleBrandSelect = (brandId) => {
+    updateCatalogFilter(
+      'brand_id',
+      selectedBrandId === String(brandId)
+        ? ''
+        : String(brandId)
+    );
+  };
+
+  // Chọn khoảng giá.
   const handlePriceRangeChange = (range) => {
     setSelectedPriceRanges((prev) =>
       prev.includes(range)
@@ -116,21 +220,28 @@ function Products() {
     setCurrentPage(1);
   };
 
+  // Xóa toàn bộ bộ lọc.
   const handleClearFilters = () => {
     setSearchTerm('');
     setSelectedPriceRanges([]);
     setSortBy('default');
+    setExpandedCategoryId(null);
     setCurrentPage(1);
     setSearchParams({});
   };
 
+  // Lọc và sắp xếp sản phẩm.
   const filteredProducts = useMemo(() => {
     let result = [...products];
 
     if (selectedCategoryId) {
-      result = result.filter(
-        (product) =>
-          String(product.category_id) === selectedCategoryId
+      const categoryIds = getCategoryAndDescendantIds(
+        selectedCategoryId,
+        categories
+      );
+
+      result = result.filter((product) =>
+        categoryIds.has(String(product.category_id))
       );
     }
 
@@ -145,7 +256,7 @@ function Products() {
 
     if (keyword) {
       result = result.filter((product) =>
-        product.name.toLowerCase().includes(keyword)
+        (product.name || '').toLowerCase().includes(keyword)
       );
     }
 
@@ -153,19 +264,21 @@ function Products() {
       result = result.filter((product) => {
         const price = Number(product.base_price);
 
-        return selectedPriceRanges.some((range) => {
-          switch (range) {
-            case 'under-100':
-              return price < 100;
-            case '100-500':
-              return price >= 100 && price <= 500;
-            case '500-1000':
-              return price > 500 && price <= 1000;
-            case 'above-1000':
-              return price > 1000;
-            default:
-              return false;
+        return selectedPriceRanges.some((rangeValue) => {
+          const range = PRICE_RANGES.find(
+            (item) => item.value === rangeValue
+          );
+
+          if (!range) {
+            return false;
           }
+
+          if (range.max === Infinity) {
+            return price >= range.min;
+          }
+
+          // Không tính trùng giá tại ranh giới giữa hai khoảng.
+          return price >= range.min && price < range.max;
         });
       });
     }
@@ -184,7 +297,9 @@ function Products() {
         break;
 
       case 'name':
-        result.sort((a, b) => a.name.localeCompare(b.name));
+        result.sort((a, b) =>
+          (a.name || '').localeCompare(b.name || '', 'vi')
+        );
         break;
 
       default:
@@ -194,6 +309,7 @@ function Products() {
     return result;
   }, [
     products,
+    categories,
     selectedCategoryId,
     selectedBrandId,
     searchTerm,
@@ -201,6 +317,7 @@ function Products() {
     sortBy,
   ]);
 
+  // Phân trang.
   const totalPages = Math.ceil(
     filteredProducts.length / ITEMS_PER_PAGE
   );
@@ -210,35 +327,44 @@ function Products() {
     currentPage * ITEMS_PER_PAGE
   );
 
+  // Các bộ lọc đang được áp dụng.
   const activeFilters = [
     ...(selectedCategoryId
-      ? [{
-          key: 'category_id',
-          label: selectedCategory?.name || 'Category',
-        }]
+      ? [
+          {
+            key: 'category_id',
+            label: selectedCategory?.name || 'Danh mục',
+          },
+        ]
       : []),
+
     ...(selectedBrandId
-      ? [{
-          key: 'brand_id',
-          label: selectedBrand?.name || 'Brand',
-        }]
+      ? [
+          {
+            key: 'brand_id',
+            label: selectedBrand?.name || 'Thương hiệu',
+          },
+        ]
       : []),
+
     ...(searchTerm.trim()
-      ? [{
-          key: 'search',
-          label: `Search: ${searchTerm.trim()}`,
-        }]
+      ? [
+          {
+            key: 'search',
+            label: `Từ khóa: ${searchTerm.trim()}`,
+          },
+        ]
       : []),
+
     ...PRICE_RANGES
-      .filter((range) => selectedPriceRanges.includes(range.value))
+      .filter((range) =>
+        selectedPriceRanges.includes(range.value)
+      )
       .map((range) => ({
         key: range.value,
         label: range.label,
       })),
   ];
-
-  const formatPrice = (price) =>
-    `$${Number(price).toFixed(2)}`;
 
   return (
     <div className="products-page">
@@ -246,9 +372,9 @@ function Products() {
 
         {/* Breadcrumb */}
         <div className="breadcrumb">
-          <Link to="/">Home</Link>
+          <Link to="/">Trang chủ</Link>
           <span>/</span>
-          <span>Products</span>
+          <span>Sản phẩm</span>
         </div>
 
         <div className="products-layout">
@@ -258,7 +384,7 @@ function Products() {
             <div className="filter-header">
               <div>
                 <SlidersHorizontal size={19} />
-                <h2>Filters</h2>
+                <h2>Bộ lọc sản phẩm</h2>
               </div>
 
               <button
@@ -266,20 +392,20 @@ function Products() {
                 className="clear-filters"
                 onClick={handleClearFilters}
               >
-                Clear all
+                Xóa tất cả
               </button>
             </div>
 
-            {/* Search */}
+            {/* Tìm kiếm */}
             <div className="filter-group">
-              <h3>Search Products</h3>
+              <h3>Tìm kiếm sản phẩm</h3>
 
               <div className="filter-search">
                 <Search size={17} />
 
                 <input
                   type="text"
-                  placeholder="Search products..."
+                  placeholder="Nhập tên sản phẩm..."
                   value={searchTerm}
                   onChange={(event) => {
                     setSearchTerm(event.target.value);
@@ -294,7 +420,7 @@ function Products() {
                       setSearchTerm('');
                       setCurrentPage(1);
                     }}
-                    aria-label="Clear search"
+                    aria-label="Xóa từ khóa tìm kiếm"
                   >
                     <X size={15} />
                   </button>
@@ -302,41 +428,115 @@ function Products() {
               </div>
             </div>
 
-            {/* Categories */}
+            {/* Danh mục cha và danh mục con */}
             <div className="filter-group">
-              <h3>Categories</h3>
+              <h3>Danh mục sản phẩm</h3>
 
-              <div className="filter-options">
-                {categories.map((category) => (
-                  <label
-                    className="filter-option"
-                    key={category.id}
-                  >
-                    <input
-                      type="radio"
-                      name="category"
-                      checked={
-                        selectedCategoryId === String(category.id)
-                      }
-                      onChange={() =>
-                        updateCatalogFilter(
-                          'category_id',
-                          selectedCategoryId === String(category.id)
-                            ? ''
-                            : String(category.id)
-                        )
-                      }
-                    />
+              <div className="category-tree">
 
-                    <span>{category.name}</span>
-                  </label>
-                ))}
+                <button
+                  type="button"
+                  className={`category-all ${
+                    !selectedCategoryId ? 'active' : ''
+                  }`}
+                  onClick={() =>
+                    updateCatalogFilter('category_id', '')
+                  }
+                >
+                  Tất cả danh mục
+                </button>
+
+                {rootCategories.map((rootCategory) => {
+                  const childCategories = categories.filter(
+                    (category) =>
+                      category.parent_id != null &&
+                      String(category.parent_id) ===
+                        String(rootCategory.id)
+                  );
+
+                  const isExpanded =
+                    String(expandedCategoryId) ===
+                      String(rootCategory.id) ||
+                    childCategories.some(
+                      (child) =>
+                        String(child.id) === selectedCategoryId
+                    );
+
+                  const isRootSelected =
+                    selectedCategoryId === String(rootCategory.id);
+
+                  return (
+                    <div
+                      className="category-tree-item"
+                      key={rootCategory.id}
+                    >
+                      <div
+                        className={`category-root-row ${
+                          isRootSelected ? 'active' : ''
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          className="category-root-select"
+                          onClick={() =>
+                            handleCategorySelect(rootCategory.id)
+                          }
+                        >
+                          <span>{rootCategory.name}</span>
+                        </button>
+
+                        {childCategories.length > 0 && (
+                          <button
+                            type="button"
+                            className={`category-expand ${
+                              isExpanded ? 'expanded' : ''
+                            }`}
+                            onClick={() =>
+                              handleToggleCategory(rootCategory.id)
+                            }
+                            aria-label={
+                              isExpanded
+                                ? 'Thu gọn danh mục con'
+                                : 'Mở rộng danh mục con'
+                            }
+                            aria-expanded={isExpanded}
+                          >
+                            <ChevronDown size={16} />
+                          </button>
+                        )}
+                      </div>
+
+                      {childCategories.length > 0 && isExpanded && (
+                        <div className="category-children">
+                          {childCategories.map((child) => (
+                            <button
+                              type="button"
+                              key={child.id}
+                              className={`category-child ${
+                                selectedCategoryId ===
+                                String(child.id)
+                                  ? 'active'
+                                  : ''
+                              }`}
+                              onClick={() =>
+                                handleCategorySelect(child.id)
+                              }
+                            >
+                              <span className="category-child-dot" />
+                              <span>{child.name}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Brands */}
+            {/* Thương hiệu */}
             <div className="filter-group">
-              <h3>Brands</h3>
+              <h3>Thương hiệu</h3>
 
               <div className="filter-options">
                 {brands.map((brand) => (
@@ -350,25 +550,24 @@ function Products() {
                       checked={
                         selectedBrandId === String(brand.id)
                       }
-                      onChange={() =>
-                        updateCatalogFilter(
-                          'brand_id',
-                          selectedBrandId === String(brand.id)
-                            ? ''
-                            : String(brand.id)
-                        )
-                      }
+                      onChange={() => handleBrandSelect(brand.id)}
                     />
 
                     <span>{brand.name}</span>
                   </label>
                 ))}
               </div>
+
+              {brands.length === 0 && (
+                <p className="filter-empty">
+                  Chưa có thương hiệu nào.
+                </p>
+              )}
             </div>
 
-            {/* Price */}
+            {/* Khoảng giá */}
             <div className="filter-group">
-              <h3>Price Range</h3>
+              <h3>Khoảng giá</h3>
 
               <div className="filter-options">
                 {PRICE_RANGES.map((range) => (
@@ -378,7 +577,9 @@ function Products() {
                   >
                     <input
                       type="checkbox"
-                      checked={selectedPriceRanges.includes(range.value)}
+                      checked={selectedPriceRanges.includes(
+                        range.value
+                      )}
                       onChange={() =>
                         handlePriceRangeChange(range.value)
                       }
@@ -391,23 +592,29 @@ function Products() {
             </div>
           </aside>
 
-          {/* Main Content */}
+          {/* Nội dung sản phẩm */}
           <main className="products-content">
 
             <div className="products-content-heading">
               <div>
-                <h2>All Products</h2>
+                <h2>
+                  {selectedCategory?.name ||
+                    selectedBrand?.name ||
+                    'Tất cả sản phẩm'}
+                </h2>
+
                 <p>
-                  Browse our computer components and accessories.
+                  Khám phá các linh kiện máy tính và phụ kiện phù hợp
+                  với nhu cầu của bạn.
                 </p>
               </div>
             </div>
 
-            {/* Active Filters */}
+            {/* Bộ lọc đang áp dụng */}
             {activeFilters.length > 0 && (
               <div className="active-filters">
                 <span className="active-filters-label">
-                  Active filters:
+                  Đang lọc:
                 </span>
 
                 {activeFilters.map((filter) => (
@@ -424,7 +631,9 @@ function Products() {
                         )
                       ) {
                         setSelectedPriceRanges((prev) =>
-                          prev.filter((item) => item !== filter.key)
+                          prev.filter(
+                            (item) => item !== filter.key
+                          )
                         );
                       } else {
                         updateCatalogFilter(filter.key, '');
@@ -440,13 +649,10 @@ function Products() {
               </div>
             )}
 
-            {/* Toolbar */}
+            {/* Thanh công cụ */}
             <div className="products-toolbar">
               <div className="products-result-count">
-                <span>
-                  {filteredProducts.length}
-                </span>
-                {' '}products found
+                Tìm thấy <span>{filteredProducts.length}</span> sản phẩm
               </div>
 
               <div className="products-sort">
@@ -459,23 +665,23 @@ function Products() {
                     setCurrentPage(1);
                   }}
                 >
-                  <option value="default">Default Sorting</option>
+                  <option value="default">Sắp xếp mặc định</option>
                   <option value="price-low">
-                    Price: Low to High
+                    Giá: Thấp đến cao
                   </option>
                   <option value="price-high">
-                    Price: High to Low
+                    Giá: Cao đến thấp
                   </option>
-                  <option value="name">Name: A to Z</option>
+                  <option value="name">Tên: A đến Z</option>
                 </select>
               </div>
             </div>
 
-            {/* Product Grid */}
+            {/* Danh sách sản phẩm */}
             <div className="products-grid">
               {isLoading ? (
                 <div className="products-message">
-                  Loading products...
+                  Đang tải danh sách sản phẩm...
                 </div>
               ) : error ? (
                 <div className="products-message products-error">
@@ -484,31 +690,38 @@ function Products() {
               ) : paginatedProducts.length === 0 ? (
                 <div className="products-empty">
                   <ShoppingBag size={38} />
-                  <h3>No products found</h3>
+
+                  <h3>Không tìm thấy sản phẩm</h3>
+
                   <p>
-                    Try changing your search or filter options.
+                    Hãy thử thay đổi từ khóa tìm kiếm hoặc bộ lọc.
                   </p>
+
                   <button
                     type="button"
                     onClick={handleClearFilters}
                   >
-                    Clear Filters
+                    Xóa bộ lọc
                   </button>
                 </div>
               ) : (
                 paginatedProducts.map((product) => {
                   const category = categories.find(
-                    (item) => item.id === product.category_id
+                    (item) =>
+                      String(item.id) ===
+                      String(product.category_id)
                   );
 
                   const brand = brands.find(
-                    (item) => item.id === product.brand_id
+                    (item) =>
+                      String(item.id) === String(product.brand_id)
                   );
 
-                  // Lấy ảnh chính, nếu không có thì lấy ảnh đầu tiên.
                   const productImage =
-                    product.images?.find((image) => image.is_primary) ||
-                    product.images?.[0];
+                    product.images?.find(
+                      (image) => image.is_primary && image.image_url
+                    ) ||
+                    product.images?.find((image) => image.image_url);
 
                   return (
                     <article
@@ -530,8 +743,11 @@ function Products() {
                             />
                           ) : (
                             <div className="product-image-placeholder">
-                              <Monitor size={44} strokeWidth={1.4} />
-                              <span>No image available</span>
+                              <Monitor
+                                size={44}
+                                strokeWidth={1.4}
+                              />
+                              <span>Chưa có hình ảnh</span>
                             </div>
                           )}
 
@@ -543,8 +759,8 @@ function Products() {
                             }`}
                           >
                             {product.is_active
-                              ? 'Available'
-                              : 'Unavailable'}
+                              ? 'Đang kinh doanh'
+                              : 'Ngừng kinh doanh'}
                           </span>
                         </div>
                       </Link>
@@ -552,12 +768,14 @@ function Products() {
                       <div className="product-card-body">
                         <div className="product-meta">
                           <span>
-                            {category?.name || 'Components'}
+                            {category?.name || 'Linh kiện máy tính'}
                           </span>
 
                           {brand?.name && (
                             <>
-                              <span className="product-meta-dot">•</span>
+                              <span className="product-meta-dot">
+                                •
+                              </span>
                               <span>{brand.name}</span>
                             </>
                           )}
@@ -572,7 +790,7 @@ function Products() {
 
                         <p className="product-description">
                           {product.description ||
-                            'Discover this product and its specifications.'}
+                            'Khám phá thông tin và thông số kỹ thuật của sản phẩm.'}
                         </p>
 
                         <div className="product-card-footer">
@@ -583,7 +801,7 @@ function Products() {
                           <Link
                             to={`/products/${product.id}`}
                             className="product-view-button"
-                            aria-label={`View ${product.name}`}
+                            aria-label={`Xem ${product.name}`}
                           >
                             <ChevronRight size={19} />
                           </Link>
@@ -595,7 +813,7 @@ function Products() {
               )}
             </div>
 
-            {/* Pagination */}
+            {/* Phân trang */}
             {!isLoading && !error && totalPages > 1 && (
               <div className="products-pagination">
                 <button
@@ -603,11 +821,13 @@ function Products() {
                   className="pagination-arrow"
                   disabled={currentPage === 1}
                   onClick={() =>
-                    setCurrentPage((prev) => Math.max(1, prev - 1))
+                    setCurrentPage((prev) =>
+                      Math.max(1, prev - 1)
+                    )
                   }
                 >
                   <ChevronLeft size={18} />
-                  Previous
+                  Trước
                 </button>
 
                 <div className="pagination-pages">
@@ -638,7 +858,7 @@ function Products() {
                     )
                   }
                 >
-                  Next
+                  Tiếp
                   <ChevronRight size={18} />
                 </button>
               </div>
