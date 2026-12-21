@@ -1168,3 +1168,118 @@
         font-size: 12px;
     }
 }
+
+/* =========================================
+   PRODUCT ATTRIBUTES
+========================================= */
+
+.product-attributes {
+    width: 100%;
+    max-width: 1280px;
+    margin: 55px auto 0;
+    padding: 30px 32px;
+    border: 1px solid #e5ebf3;
+    border-radius: 16px;
+    background: #ffffff;
+    font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+.product-attributes-heading {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.product-attributes-heading .product-detail-eyebrow {
+    margin-bottom: 9px;
+}
+
+.product-attributes-heading h2 {
+    margin: 0;
+    color: #17243d;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+.product-attributes-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+    overflow: hidden;
+    border: 1px solid #e8edf4;
+    border-radius: 10px;
+}
+
+.product-attribute-item {
+    display: grid;
+    grid-template-columns: minmax(160px, 260px) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+    padding: 15px 18px;
+    border-bottom: 1px solid #e8edf4;
+}
+
+.product-attribute-item:nth-child(odd) {
+    background: #f8faff;
+}
+
+.product-attribute-item:last-child {
+    border-bottom: none;
+}
+
+.product-attribute-name {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.7;
+}
+
+.product-attribute-value {
+    color: #24334d;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* PRODUCT ATTRIBUTES RESPONSIVE */
+@media (max-width: 768px) {
+    .product-attributes {
+        margin-top: 40px;
+        padding: 22px 16px;
+    }
+
+    .product-attributes-heading h2 {
+        font-size: 21px;
+    }
+
+    .product-attribute-item {
+        grid-template-columns: minmax(115px, 0.8fr) minmax(0, 1.2fr);
+        gap: 14px;
+        padding: 13px 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .product-attributes {
+        padding: 20px 14px;
+    }
+
+    .product-attributes-heading h2 {
+        font-size: 19px;
+    }
+
+    .product-attribute-item {
+        grid-template-columns: 1fr;
+        gap: 5px;
+        padding: 12px;
+    }
+
+    .product-attribute-name {
+        font-size: 12px;
+    }
+
+    .product-attribute-value {
+        font-size: 13px;
+    }
+}
