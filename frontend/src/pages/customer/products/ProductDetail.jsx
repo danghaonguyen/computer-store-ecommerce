@@ -769,6 +769,36 @@ function ProductDetail() {
                 </div>
             </div>
 
+                        {/* THÔNG SỐ KỸ THUẬT */}
+            {product.attributes?.length > 0 && (
+                <section className="product-attributes">
+                    <div className="product-attributes-heading">
+                        <span className="product-detail-eyebrow">
+                            PRODUCT SPECIFICATIONS
+                        </span>
+
+                        <h2>Thông số kỹ thuật</h2>
+                    </div>
+
+                    <div className="product-attributes-list">
+                        {product.attributes.map((attribute) => (
+                            <div
+                                key={attribute.id}
+                                className="product-attribute-item"
+                            >
+                                <span className="product-attribute-name">
+                                    {attribute.attribute_name}
+                                </span>
+
+                                <span className="product-attribute-value">
+                                    {attribute.attribute_value}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
+
             {/* ĐÁNH GIÁ SẢN PHẨM */}
             <section className="product-reviews">
 
