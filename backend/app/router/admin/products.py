@@ -17,6 +17,8 @@ from app.schemas.product import (
     ProductUpdate,
     ProductDetailResponse,
 )
+from app.core.redis import redis_client
+from redis.exceptions import RedisError
 
 
 admin = APIRouter(prefix="/admin/products", tags=["Products Management"])
@@ -70,6 +72,18 @@ async def create_product(product_data: ProductCreate,
         await db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to create product")
+    try:
+
+        delete_cache = await redis_client.delete("catalog:products")
+
+        if delete_cache:
+            print("Product list cache invalidated!")
+        else:
+            print("Product list cache not found!")
+
+    except RedisError as e:
+        print(f"Redis unavailable: {e}")
+        print("Product created successfully, but cache invalidation failed!")
 
     return new_product
 
@@ -180,7 +194,18 @@ async def update_product(product_id: int, product_data: ProductUpdate,
         await db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to update info product")
+    try:
+        delete_cache = await redis_client.delete(
+                    "catalog:products",
+                    f"catalog:product:{product_id}"
+                )
 
+        print(f"Invalidated {delete_cache} cache key(s)!")
+
+    except RedisError as e:
+        print(f"Redis unavailable: {e}")
+        print("Product updated successfully, but cache invalidation failed!")
+    
     return product
 
 
@@ -211,7 +236,19 @@ async def update_product_status(product_id: int, product_data: ProductStatusUpda
         await db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to update status product")
+    try:
 
+        delete_cache = await redis_client.delete(
+                        "catalog:products",
+                        f"catalog:product:{product_id}"
+                    )
+        
+        print(f"Invalidated {delete_cache} cache key(s)!")
+
+    except RedisError as e:
+        print(f"Redis unavailable: {e}")
+        print("Product status updated successfully, but cache invalidation failed!")
+    
     return product
 
 
@@ -251,4 +288,17 @@ async def delete_product(product_id: int,
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to delete product")
 
+    try:
+
+        delete_cache = await redis_client.delete(
+            "catalog:products",
+            f"catalog:product:{product_id}"
+        )
+
+        print(f"Invalidated {delete_cache} cache key(s)!")
+
+    except RedisError as e:
+        print(f"Redis unavailable: {e}")
+        print("Product deleted successfully, but cache invalidation failed!")
+    
     return {"message": "Product deleted successfully"}
