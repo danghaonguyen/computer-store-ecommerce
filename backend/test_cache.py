@@ -1,59 +1,69 @@
+
+import asyncio
 from app.core.redis import redis_client
 
-# Giả lập dữ liệu lấy từ PostgreSQL
+# Giả lập dữ liệu PostgreSQL
 product_db = {
-    101:{
+    101: {
         "id": 101,
         "name": "Laptop ASUS",
         "price": 15000000
     }
 }
 
-def get_product(product_id: int):
+
+async def get_product(product_id: int):
+
     cache_key = f"product:{product_id}"
 
     # 1. Kiểm tra Redis
-    cached_product = redis_client.hgetall(cache_key)
+    cached_product = await redis_client.hgetall(cache_key)
 
     if cached_product:
         print("Cache Hit!")
         return cached_product
 
-    # 2. Cache Miss -> giả lập truy vấn PostgreSQL
+    # 2. Cache Miss -> giả lập PostgreSQL
     print("Cache Miss! Querying PostgreSQL...")
 
     product = product_db[product_id]
 
     # 3. Lưu vào Redis với TTL 60 giây
-    redis_client.hset(cache_key, mapping=product)
-    redis_client.expire(cache_key, 60)
+    await redis_client.hset(cache_key, mapping=product)
+    await redis_client.expire(cache_key, 60)
 
     return product
 
 
-def update_product(product_id: int):
+async def update_product(product_id: int):
 
     product_db[product_id]["name"] = "Laptop Dell"
     product_db[product_id]["price"] = 22000000
 
     print("Product updated in PostgreSQL!")
 
-    redis_client.delete(f"product:{product_id}")
+    await redis_client.delete(f"product:{product_id}")
 
     print("Product cache invalidated!")
 
 
-# Lần 1
-product = get_product(101)
-print("Product:", product)
+async def main():
 
-# Lần 2
-product = get_product(101)
-print("Product:", product)
+    # Lần 1
+    product = await get_product(101)
+    print("Product:", product)
 
-# Lần 3 
-update_product(101)
+    # Lần 2
+    product = await get_product(101)
+    print("Product:", product)
 
-product = get_product(101)
-print("Product: ", product)
+    # Lần 3
+    await update_product(101)
 
+    product = await get_product(101)
+    print("Product:", product)
+
+    await redis_client.aclose()
+
+
+asyncio.run(main())
