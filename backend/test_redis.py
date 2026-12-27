@@ -1,125 +1,168 @@
+
+import asyncio
+import redis.asyncio as redis
+
 from app.core.redis import redis_client
-import redis
-import time
+
 
 # STRING: SET, GET, DEL, INCR, DECR, INCRBY, DECRBY, MSET, MGET
 # HASH: HSET, HGET, HGETALL, HDEL, HEXISTS, HLEN
 # LIST: LPUSH, RPUSH, LPOP, RPOP, LRANGE, LLEN, LINDEX, LTRIM
-# SORTED SET: ZADD, ZRANGE, ZREVGANE, ZREM, ZSCORE, ZCARD, ZCOUNT
+# SORTED SET: ZADD, ZRANGE, ZREVRANGE, ZREM, ZSCORE, ZCARD, ZCOUNT
 # SET: SADD, SMEMBERS, SISMEMBER, SREM, SCARD
 # EXPIRE, TTL, TYPE, EXISTS
 
-try:
-    print(redis_client.ping())
-    print("Redis connected successfully!")
 
-except redis.RedisError as e:
-    print(f"Redis connection failed: {e}")
+async def main():
 
-# STRING ==============================
-# SET: Lưu dữ liệu vào Redis
-redis_client.set("username", "kaho")
+    try:
+        print(await redis_client.ping())
+        print("Redis connected successfully!")
 
-# GET: Lấy dữ liệu từ Redis
-username = redis_client.get("username")
+    except redis.RedisError as e:
+        print(f"Redis connection failed: {e}")
+        return
 
-print("Username:", username)
+    try:
 
-# DEL: Xoá dữ liệu vào Redis
-redis_client.delete("username")
+        # STRING ==============================
 
-# Kiểm tra lại sau khi xoá
-username = redis_client.get("username")
+        # SET: Lưu dữ liệu vào Redis
+        await redis_client.set("username", "kaho")
 
-print("Username after delete:", username)
+        # GET: Lấy dữ liệu từ Redis
+        username = await redis_client.get("username")
 
+        print("Username:", username)
 
-# EXPIRE AND TIME TO LIVE ===========================
-# Lưu OTP với thời hạn 60 giây
-redis_client.set("otp:user:2", "654321", ex=5)
+        # DEL: Xóa dữ liệu trong Redis
+        await redis_client.delete("username")
 
-print("OTP:", redis_client.get("otp:user:2"))
-print("TTL:", redis_client.ttl("otp:user:2"))
+        # Kiểm tra lại sau khi xóa
+        username = await redis_client.get("username")
 
-time.sleep(6)
-
-print("OTP after 6 seconds:", redis_client.get("otp:user:2"))
+        print("Username after delete:", username)
 
 
-# HASH ==================
-# Thêm thông tin sản phẩm
-redis_client.hset("product:102",
-                  mapping={
-                      "name": "Laptop Dell",
-                      "price": 20000000,
-                      "brand": "Dell"
-                  })
+        # EXPIRE AND TIME TO LIVE ===========================
 
-print("Product created!")
+        # Lưu OTP với thời hạn 60 giây
+        await redis_client.set("otp:user:2", "654321", ex=5)
 
-product = redis_client.hgetall("product:102")
+        print("OTP:", await redis_client.get("otp:user:2"))
+        print("TTL:", await redis_client.ttl("otp:user:2"))
 
-print(product)
+        await asyncio.sleep(6)
 
-redis_client.hset("product:102", "price", 22000000)
+        print("OTP after 6 seconds:", await redis_client.get("otp:user:2"))
 
-product = redis_client.hget("product:102", "price")
 
-print(f"Price product after update: {product}")
+        # HASH ==================
 
-# LIST ===========================
-redis_client.rpush("recent_products:2",
-                   201,
-                   202,
-                   203)
+        # Thêm thông tin sản phẩm
+        await redis_client.hset(
+            "product:102",
+            mapping={
+                "name": "Laptop Dell",
+                "price": 20000000,
+                "brand": "Dell"
+            }
+        )
 
-redis_client.lpush("recent_products:2", 200)
+        print("Product created!")
 
-my_list = redis_client.lrange("recent_products:2", 0, -1)
+        product = await redis_client.hgetall("product:102")
 
-print("List: ", my_list)
+        print(product)
 
-redis_client.lpop("recent_products:2")
+        await redis_client.hset("product:102", "price", 22000000)
 
-my_list = redis_client.lrange("recent_products:2", 0, -1)
+        product = await redis_client.hget("product:102", "price")
 
-print("List after update: ", my_list)
+        print(f"Price product after update: {product}")
 
-redis_client.delete("recent_products:2")
-print("Delete successfully")
 
-# SET =================================
-redis_client.sadd("favorite_products:2", 201, 202, 203)
+        # LIST ===========================
 
-redis_client.sadd("favorite_products:2", 201)
+        await redis_client.rpush(
+            "recent_products:2",
+            201,
+            202,
+            203
+        )
 
-exists = redis_client.sismember("favorite_products:2", 202)
+        await redis_client.lpush("recent_products:2", 200)
 
-print(exists)
+        my_list = await redis_client.lrange("recent_products:2", 0, -1)
 
-redis_client.srem("favorite_products:2", 202)
+        print("List: ", my_list)
 
-my_list = redis_client.smembers("favorite_products:2")
+        await redis_client.lpop("recent_products:2")
 
-print("List: ", my_list)
+        my_list = await redis_client.lrange("recent_products:2", 0, -1)
 
-# SORTED SET ============================
-redis_client.zadd("popular_products:2",
-                  {
-                      "201": 400,
-                      "202": 900,
-                      "203": 600 
-                  })
+        print("List after update: ", my_list)
 
-my_list_desc = redis_client.zrevrange("popular_products:2", 0, -1, withscores=True)
+        await redis_client.delete("recent_products:2")
 
-print("My list current: ", my_list_desc)
+        print("Delete successfully")
 
-redis_client.zadd("popular_products:2",
-                  {
-                      "201": 1200
-                  })
 
-my_list_desc = redis_client.zrevrange("popular_products:2", 0, -1, withscores=True)
+        # SET =================================
 
-print("My list after update: ", my_list_desc)
+        await redis_client.sadd("favorite_products:2", 201, 202, 203)
+
+        await redis_client.sadd("favorite_products:2", 201)
+
+        exists = await redis_client.sismember("favorite_products:2", 202)
+
+        print(exists)
+
+        await redis_client.srem("favorite_products:2", 202)
+
+        my_list = await redis_client.smembers("favorite_products:2")
+
+        print("List: ", my_list)
+
+
+        # SORTED SET ============================
+
+        await redis_client.zadd(
+            "popular_products:2",
+            {
+                "201": 400,
+                "202": 900,
+                "203": 600
+            }
+        )
+
+        my_list_desc = await redis_client.zrevrange(
+            "popular_products:2",
+            0,
+            -1,
+            withscores=True
+        )
+
+        print("My list current: ", my_list_desc)
+
+        await redis_client.zadd(
+            "popular_products:2",
+            {
+                "201": 1200
+            }
+        )
+
+        my_list_desc = await redis_client.zrevrange(
+            "popular_products:2",
+            0,
+            -1,
+            withscores=True
+        )
+
+        print("My list after update: ", my_list_desc)
+
+    finally:
+        await redis_client.aclose()
+
+
+asyncio.run(main())
