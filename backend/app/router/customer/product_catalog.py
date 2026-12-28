@@ -78,7 +78,7 @@ async def get_catalog_products(db: AsyncSession = Depends(get_db)):
     if redis_available:
         try:
             await redis_client.set(cache_key, product_json, ex=300)
-            print("Products cached successfully!")
+            print("Products cached saved!")
 
         except RedisError as e:
             print(f"Cannot save products to Redis: {e}")
@@ -156,7 +156,7 @@ async def get_catalog_product_detail(
     if redis_available:
         try:
             await redis_client.set(cache_key, product_json, ex=300)
-            print("Products cached successfully!")
+            print("Products cached saved!")
         
         except RedisError as e:
             print(f"Cannot save products to Redis: {e}")
