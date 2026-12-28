@@ -12,6 +12,9 @@ from app.schemas.category import (
      CategoryStatusUpdate
      )
 from app.core.security import require_role
+from app.core.redis import redis_client
+from redis.exceptions import RedisError
+import json
 
 admin = APIRouter(prefix="/admin/categories", tags=["Categories Management"])
 
@@ -57,6 +60,17 @@ async def create_category(category_data: CategoryCreate,
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to create category")
 
+    try:
+        deleted_count = await redis_client.delete("admin:categories",)
+
+        if deleted_count > 0:
+            print("Category cache deleted successfully!")
+        else:
+            print("No category cache found to delete!")
+
+    except RedisError as e:
+        print(f"Failed to invalidate category cache: {e}")
+
     return new_category
 
 
@@ -66,13 +80,61 @@ async def get_categories(db: AsyncSession = Depends(get_db),
                          current_user: User = Depends(require_role("ADMIN"))
                          ):
 
+    cache_key = "admin:categories"
+
+    redis_available = True
+
+    try:
+        cache_categories = await redis_client.get(cache_key)
+
+        if cache_categories:
+            print("Cache Hit!")
+
+            categories_data = json.loads(cache_categories)
+
+            return [
+                CategoryResponse.model_validate(category)
+                for category in categories_data
+            ]
+
+        print("Cache Miss!")
+
+    except RedisError as e:
+        print(f"Redis unavailable: {e}")
+        print("Fallback to PostgreSQL")
+
+        redis_available = False
+
     query = select(Category)
 
     result = await db.execute(query)
 
     categories = result.scalars().all()
 
-    return categories
+
+    categories_response = [
+        CategoryResponse.model_validate(category)
+        for category in categories
+    ]
+
+    if redis_available:
+        try:
+            categories_json = json.dumps(
+                [
+                    category.model_dump(mode="json")
+                    for category in categories_response
+                ]
+            )
+
+            await redis_client.set(cache_key, categories_json, ex=300)
+
+            print("Category cache saved!")
+
+        except RedisError as e:
+            print(f"Redis unavailable: {e}")
+            print(f"Fallback to PostgreSQL")
+
+    return categories_response
 
 
 # GET CATEGORY ID
@@ -81,6 +143,25 @@ async def get_category(category_id: int, db: AsyncSession = Depends(get_db),
                        current_user: User = Depends(require_role("ADMIN"))
                        ):
 
+    cache_key = f"admin:categories:{category_id}"
+
+    redis_available = True
+
+    try:
+        cache_category = await redis_client.get(cache_key)
+
+        if cache_category:
+            print("Cache Hit!")
+            return CategoryResponse.model_validate_json(cache_category)
+
+        print("Cache Miss!")
+
+    except RedisError as e:
+        print(f"Redis unavailable: {e}")
+        print("Fallback to PostgreSQL")
+
+        redis_available = False
+        
     query = select(Category).where(Category.id == category_id)
 
     result = await db.execute(query)
@@ -91,7 +172,22 @@ async def get_category(category_id: int, db: AsyncSession = Depends(get_db),
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, 
                             detail="ID Category not found")
 
-    return category
+    category_response = CategoryResponse.model_validate(category)
+
+    if redis_available:
+        try:
+            category_json = category_response.model_dump_json()
+
+            await redis_client.set(cache_key, category_json, ex=300)
+
+            print("Category cache saved!")
+
+        except RedisError as e:
+            print(f"Redis unvailable: {e}")
+            print("Fallback to save category cache!")
+
+
+    return category_response
 
 
 # UPDATE CATEGORY ID
@@ -152,6 +248,21 @@ async def update_category(category_id: int, category_data: CategoryUpdate,
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to update info category")
 
+
+    try:
+        deleted_count = await redis_client.delete(
+            "admin:categories",
+            f"admin:categories:{category_id}"
+        )
+
+        if deleted_count > 0:
+            print("Category cache deleted successfully!")
+        else:
+            print("No category cache found to delete!")
+
+    except RedisError as e:
+        print(f"Failed to invalidate category cache: {e}")
+
     return category
 
 
@@ -183,6 +294,20 @@ async def update_category_status(category_id: int, category_data: CategoryStatus
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to update status category")
 
+    try:
+        deleted_count = await redis_client.delete(
+            "admin:categories",
+            f"admin:categories:{category_id}"
+        )
+
+        if deleted_count > 0:
+            print("Category cache deleted successfully!")
+        else:
+            print("No category cache found to delete!")
+
+    except RedisError as e:
+        print(f"Failed to invalidate category cache: {e}")
+
     return category
 
 
@@ -210,6 +335,20 @@ async def delete_category(category_id: int, db: AsyncSession = Depends(get_db),
         await db.rollback()
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to delete category")
+
+    try:
+        deleted_count = await redis_client.delete(
+            "admin:categories",
+            f"admin:categories:{category_id}"
+        )
+
+        if deleted_count > 0:
+            print("Category cache deleted successfully!")
+        else:
+            print("No category cache found to delete!")
+
+    except RedisError as e:
+        print(f"Failed to invalidate category cache: {e}")
     
     return {"message" : "Category deleted successfully"}
 
