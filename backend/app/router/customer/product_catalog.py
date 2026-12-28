@@ -94,7 +94,7 @@ async def get_catalog_product_detail(
     db: AsyncSession = Depends(get_db)
 ):
 
-    cache_key = f"catalog:product:{product_id}"
+    cache_key = f"catalog:products:{product_id}"
 
     redis_available = True
 
