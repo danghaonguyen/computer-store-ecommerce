@@ -158,7 +158,7 @@ async def get_product_id(product_id: int,
                          current_user: User = Depends(require_role("ADMIN"))
                          ):
 
-    cache_key = f"admin:product:{product_id}"
+    cache_key = f"admin:products:{product_id}"
 
     redis_available = True
 
@@ -277,9 +277,9 @@ async def update_product(product_id: int, product_data: ProductUpdate,
     try:
         delete_cache = await redis_client.delete(
                     "admin:products",
-                    f"admin:product:{product_id}",
+                    f"admin:products:{product_id}",
                     "catalog:products",
-                    f"catalog:product:{product_id}"
+                    f"catalog:products:{product_id}"
                 )
 
         print(f"Invalidated {delete_cache} cache key(s)!")
@@ -322,9 +322,9 @@ async def update_product_status(product_id: int, product_data: ProductStatusUpda
 
         delete_cache = await redis_client.delete(
                         "admin:products",
-                        f"admin:product:{product_id}",
+                        f"admin:products:{product_id}",
                         "catalog:products",
-                        f"catalog:product:{product_id}"
+                        f"catalog:products:{product_id}"
                     )
         
         print(f"Invalidated {delete_cache} cache key(s)!")
@@ -376,9 +376,9 @@ async def delete_product(product_id: int,
 
         delete_cache = await redis_client.delete(
             "admin:products",
-            f"admin:product:{product_id}",
+            f"admin:products:{product_id}",
             "catalog:products",
-            f"catalog:product:{product_id}"
+            f"catalog:products:{product_id}"
         )
 
         print(f"Invalidated {delete_cache} cache key(s)!")
