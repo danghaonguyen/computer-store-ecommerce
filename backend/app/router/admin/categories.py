@@ -1,10 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.database.database import get_db
 from app.model_database.products.category import Category
 from app.model_database.users.user import User
+from app.model_database.products.product import Product
 from app.schemas.category import (
      CategoryCreate, 
      CategoryResponse, 
@@ -61,15 +63,16 @@ async def create_category(category_data: CategoryCreate,
                                                     detail="Failed to create category")
 
     try:
-        deleted_count = await redis_client.delete("admin:categories",)
+        deleted_count = await redis_client.delete("admin:categories", "catalog:categories")
 
         if deleted_count > 0:
-            print("Category cache deleted successfully!")
+            print("Categories cache deleted successfully!")
         else:
-            print("No category cache found to delete!")
+            print("No categories cache found to delete!")
 
     except RedisError as e:
-        print(f"Failed to invalidate category cache: {e}")
+        print(f"Redis unavalidate: {e}")
+        print("Category created successfully, but cache invalidation failed!")
 
     return new_category
 
@@ -132,7 +135,7 @@ async def get_categories(db: AsyncSession = Depends(get_db),
 
         except RedisError as e:
             print(f"Redis unavailable: {e}")
-            print(f"Fallback to PostgreSQL")
+            print("Fallback to save category cache!")
 
     return categories_response
 
@@ -185,7 +188,6 @@ async def get_category(category_id: int, db: AsyncSession = Depends(get_db),
         except RedisError as e:
             print(f"Redis unvailable: {e}")
             print("Fallback to save category cache!")
-
 
     return category_response
 
@@ -248,11 +250,26 @@ async def update_category(category_id: int, category_data: CategoryUpdate,
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to update info category")
 
+    query = select(Product.id).where(Product.category_id == category_id)
+
+    result = await db.execute(query)
+
+    product_ids = result.scalars().all()
+
+    product_cache_keys = []
+
+    for product_id in product_ids:
+        product_cache_keys.append(f"admin:products:{product_id}")
+        product_cache_keys.append(f"catalog:products:{product_id}")
+
 
     try:
         deleted_count = await redis_client.delete(
             "admin:categories",
-            f"admin:categories:{category_id}"
+            f"admin:categories:{category_id}",
+            "catalog:categories",
+            f"catalog:categories:{category_id}",
+            *product_cache_keys
         )
 
         if deleted_count > 0:
@@ -261,7 +278,8 @@ async def update_category(category_id: int, category_data: CategoryUpdate,
             print("No category cache found to delete!")
 
     except RedisError as e:
-        print(f"Failed to invalidate category cache: {e}")
+        print(f"Redis unavailable: {e}")
+        print("Category updated successfully, but cache invalidation failed!")
 
     return category
 
@@ -294,10 +312,25 @@ async def update_category_status(category_id: int, category_data: CategoryStatus
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                                     detail="Failed to update status category")
 
+    query = select(Product.id).where(Product.category_id == category_id)
+
+    result = await db.execute(query)
+
+    product_ids = result.scalars().all()
+
+    product_cache_keys = []
+
+    for product_id in product_ids:
+        product_cache_keys.append(f"admin:products:{product_id}")
+        product_cache_keys.append(f"catalog:products:{product_id}")
+
     try:
         deleted_count = await redis_client.delete(
             "admin:categories",
-            f"admin:categories:{category_id}"
+            f"admin:categories:{category_id}",
+            "catalog:categories",
+            f"catalog:categories:{category_id}",
+            *product_cache_keys
         )
 
         if deleted_count > 0:
@@ -306,7 +339,8 @@ async def update_category_status(category_id: int, category_data: CategoryStatus
             print("No category cache found to delete!")
 
     except RedisError as e:
-        print(f"Failed to invalidate category cache: {e}")
+        print(f"Redis unavailable: {e}")
+        print("Category updated successfully, but cache invalidation failed!")
 
     return category
 
@@ -327,9 +361,20 @@ async def delete_category(category_id: int, db: AsyncSession = Depends(get_db),
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, 
                               detail="ID Category not found")
 
+    query = select(Category.id).where(Category.parent_id == category_id)
+
+    result = await db.execute(query)
+
+    children_ids = result.scalars().all()
+
     try:
         await db.delete(category)
         await db.commit()
+
+    except IntegrityError:
+            await db.rollback()
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                                detail="Cannot delete category because related data exists")
 
     except Exception:
         await db.rollback()
@@ -337,9 +382,18 @@ async def delete_category(category_id: int, db: AsyncSession = Depends(get_db),
                                                     detail="Failed to delete category")
 
     try:
+        category_cache_keys = []
+
+        for children_id in children_ids:
+            category_cache_keys.append(f"admin:categories:{children_id}")
+            category_cache_keys.append(f"catalog:categories:{children_id}"
+                                   )
         deleted_count = await redis_client.delete(
             "admin:categories",
-            f"admin:categories:{category_id}"
+            f"admin:categories:{category_id}",
+            "catalog:categories",
+            f"catalog:categories:{category_id}",
+            *category_cache_keys
         )
 
         if deleted_count > 0:
@@ -348,7 +402,8 @@ async def delete_category(category_id: int, db: AsyncSession = Depends(get_db),
             print("No category cache found to delete!")
 
     except RedisError as e:
-        print(f"Failed to invalidate category cache: {e}")
+        print(f"Redis unavailable: {e}")
+        print("Category deleted successfully, but cache invalidation failed!")
     
     return {"message" : "Category deleted successfully"}
 
