@@ -19,6 +19,7 @@ from app.schemas.product import (
 )
 from app.core.redis import redis_client
 from redis.exceptions import RedisError
+import json
 
 
 admin = APIRouter(prefix="/admin/products", tags=["Products Management"])
@@ -74,7 +75,7 @@ async def create_product(product_data: ProductCreate,
                                                     detail="Failed to create product")
     try:
 
-        delete_cache = await redis_client.delete("catalog:products")
+        delete_cache = await redis_client.delete("admin:products", "catalog:products")
 
         if delete_cache:
             print("Product list cache invalidated!")
@@ -94,13 +95,60 @@ async def get_product(db: AsyncSession = Depends(get_db),
                       current_user: User = Depends(require_role("ADMIN"))
                       ):
 
+    cache_key = "admin:products"
+
+    redis_available = True
+
+    try:
+        cache_products = await redis_client.get(cache_key)
+
+        if cache_products:
+            print("Cache Hit!")
+
+            products_data = json.loads(cache_products)
+
+            return [
+                ProductResponse.model_validate(products)
+                for products in products_data
+            ]
+
+        print("Cache Miss!")
+
+    except RedisError as e:
+        print(f"Redis unavailable: {e}")
+        print("Fallback to PostgreSQL")
+
+        redis_available = False
+
     query = select(Product)
 
     result = await db.execute(query)
 
-    product = result.scalars().all()
+    products = result.scalars().all()
 
-    return product
+    products_response = [
+        ProductResponse.model_validate(product)
+        for product in products
+    ]
+
+    if redis_available:
+        try:
+            products_json = json.dumps(
+                [
+                    product.model_dump(mode="json")
+                    for product in products_response
+                ]
+            )
+
+            await redis_client.set(cache_key, products_json, ex=300)
+
+            print("Products cache saved!")
+
+        except RedisError as e:
+            print(f"Redis unavailable: {e}")
+            print("Failed to save products cache!")
+
+    return products_response
 
 
 # GET PRODUCT ID
@@ -109,6 +157,26 @@ async def get_product_id(product_id: int,
                          db: AsyncSession = Depends(get_db), 
                          current_user: User = Depends(require_role("ADMIN"))
                          ):
+
+    cache_key = f"admin:product:{product_id}"
+
+    redis_available = True
+
+    try:
+        cache_product = await redis_client.get(cache_key)
+
+        if cache_product:
+            print("Cache Hit!")
+
+            return ProductDetailResponse.model_validate_json(cache_product)
+
+        print("Cache Miss!")
+
+    except RedisError as e:
+        print(f"Redis unavailable: {e}")
+        print("Fallback to PostgreSQL")
+
+        redis_available = False
 
     query = (
         select(Product)
@@ -126,8 +194,20 @@ async def get_product_id(product_id: int,
     if product is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, 
                             detail="Product not found")
+    
+    product_response = ProductDetailResponse.model_validate(product)
 
-    return product
+    if redis_available:
+        try:
+            product_json = product_response.model_dump_json()
+
+            await redis_client.set(cache_key, product_json, ex=300)
+
+        except RedisError as e:
+            print(f"Redis unavailable: {e}")
+            print("Failed to save product cache!")
+
+    return product_response
 
 # UPDATE PRODUCT
 @admin.patch("/{product_id}", response_model=ProductResponse)
@@ -196,6 +276,8 @@ async def update_product(product_id: int, product_data: ProductUpdate,
                                                     detail="Failed to update info product")
     try:
         delete_cache = await redis_client.delete(
+                    "admin:products",
+                    f"admin:product:{product_id}",
                     "catalog:products",
                     f"catalog:product:{product_id}"
                 )
@@ -239,6 +321,8 @@ async def update_product_status(product_id: int, product_data: ProductStatusUpda
     try:
 
         delete_cache = await redis_client.delete(
+                        "admin:products",
+                        f"admin:product:{product_id}",
                         "catalog:products",
                         f"catalog:product:{product_id}"
                     )
@@ -291,6 +375,8 @@ async def delete_product(product_id: int,
     try:
 
         delete_cache = await redis_client.delete(
+            "admin:products",
+            f"admin:product:{product_id}",
             "catalog:products",
             f"catalog:product:{product_id}"
         )
