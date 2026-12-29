@@ -122,11 +122,13 @@ async def get_cart(
 
                 cache_data[field] = json.dumps(item)
 
-            await redis_client.delete(cache_key)
+            async with redis_client.pipeline(transaction=True) as pipe:
 
-            await redis_client.hset(cache_key, mapping=cache_data)
+                pipe.delete(cache_key)
+                pipe.hset(cache_key, mapping=cache_data)
+                pipe.expire(cache_key, 300)
 
-            await redis_client.expire(cache_key, 300)
+                await pipe.execute()
 
             print("Cart Hash cache saved!")
 
@@ -249,20 +251,23 @@ async def add_cart_item(
         meta_exists = await redis_client.hexists(cache_key, "meta")
 
         if cache_exists and meta_exists:
-            await redis_client.hset(cache_key, "meta", json.dumps(cart_meta))
+            async with redis_client.pipeline(transaction=True) as pipe:
 
-            for item in cart_data["items"]:
+                pipe.hset(cache_key, "meta", json.dumps(cart_meta))
 
-                if item["product_variant_id"] == item_data.product_variant_id:
+                for item in cart_data["items"]:
 
-                    field = f"variant:{item['product_variant_id']}"
+                    if item["product_variant_id"] == item_data.product_variant_id:
 
-                    await redis_client.hset(cache_key, field, json.dumps(item))
+                        field = f"variant:{item['product_variant_id']}"
 
-                    break
+                        pipe.hset(cache_key, field, json.dumps(item))
 
-            await redis_client.expire(cache_key, 300)
+                        break
 
+                pipe.expire(cache_key, 300)
+
+                await pipe.execute()
         else:
 
             cache_data = {
@@ -275,16 +280,21 @@ async def add_cart_item(
 
                 cache_data[field] = json.dumps(item)
 
-            await redis_client.hset(cache_key, mapping=cache_data)
+            async with redis_client.pipeline(transaction=True) as pipe:
 
-            await redis_client.expire(cache_key, 300)
+                pipe.delete(cache_key)
+
+                pipe.hset(cache_key, mapping=cache_data)
+
+                pipe.expire(cache_key, 300)
+
+                await pipe.execute()
 
         print("Cart Hash cache updated!")
 
     except RedisError as e:
         print(f"Redis unavailable: {e}")
         print("Cart Item add successfully, but cache update failed!")
-
 
     return cart
 
@@ -347,6 +357,20 @@ async def update_cart_item(
 
         cart_item = result.scalar_one()
 
+        # Querying collect cart_id
+        query = select(Cart).options(
+
+            selectinload(Cart.items)
+            .selectinload(CartItem.product_variant)
+            .selectinload(ProductVariant.product)
+            .selectinload(Product.images)
+
+        ).where(Cart.id == cart_item.cart_id)
+
+        result = await db.execute(query)
+
+        cart = result.scalar_one()
+
     except Exception:
         await db.rollback()
         raise HTTPException(
@@ -364,12 +388,30 @@ async def update_cart_item(
 
             cart_item_data = cart_item_response.model_dump(mode="json")
 
+            cart_response = CartResponse.model_validate(cart)
+
+            cart_data = cart_response.model_dump(mode="json")
+
+            # Create cart meta new in Redis
+            cart_meta = {
+                "id": cart_data["id"],
+                "user_id": cart_data["user_id"],
+                "created_at": cart_data["created_at"],
+                "updated_at": cart_data["updated_at"]
+            }
+
             field = f"variant:{cart_item.product_variant_id}"
 
-            await redis_client.hset(cache_key, field, json.dumps(cart_item_data))
+            async with redis_client.pipeline(transaction=True) as pipe:
 
-            await redis_client.expire(cache_key, 300)
+                pipe.hset(cache_key, "meta", json.dumps(cart_meta))
 
+                pipe.hset(cache_key, field, json.dumps(cart_item_data))
+
+                pipe.expire(cache_key, 300)
+
+                await pipe.execute()
+          
             print("Cart Item Hash cache updated!")
 
         else:
@@ -378,7 +420,6 @@ async def update_cart_item(
     except RedisError as e:
         print(f"Redis unavailable: {e}")
         print("Update quantity successfully, but cache update failed!")
-
 
     return cart_item
 
@@ -421,6 +462,19 @@ async def delete_cart_item(
         
         await db.commit()
 
+        query = select(Cart).options(
+
+            selectinload(Cart.items)
+            .selectinload(CartItem.product_variant)
+            .selectinload(ProductVariant.product)
+            .selectinload(Product.images)
+
+        ).where(Cart.id == cart_item.cart_id)
+
+        result = await db.execute(query)
+
+        cart = result.scalar_one()
+
     except Exception:
         await db.rollback()
         raise HTTPException(
@@ -434,11 +488,28 @@ async def delete_cart_item(
 
         if cache_exists and meta_exists:
 
+            cart_response = CartResponse.model_validate(cart)
+
+            cart_data = cart_response.model_dump(mode="json")
+
+            cart_meta = {
+                "id": cart_data["id"],
+                "user_id": cart_data["user_id"],
+                "created_at": cart_data["created_at"],
+                "updated_at": cart_data["updated_at"]
+            }
+
             field = f"variant:{product_variant_id}"
 
-            await redis_client.hdel(cache_key, field)
+            async with redis_client.pipeline(transaction=True) as pipe:
 
-            await redis_client.expire(cache_key, 300)
+                pipe.hset(cache_key, "meta", json.dumps(cart_meta))
+
+                pipe.hdel(cache_key, field)
+
+                pipe.expire(cache_key, 300)
+
+                await pipe.execute()
 
             print("Cart Hash cache updated!")
 
