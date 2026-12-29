@@ -10,3 +10,15 @@ redis_client = redis.Redis(
     socket_timeout=0.2,
     retry=Retry(NoBackoff(), 0)
 )
+
+# LOGIN RATE LIMIT SCRIPT
+login_script = redis_client.register_script("""
+local attempts = redis.call("INCR", KEYS[1])
+
+
+if attempts == 1 then 
+    redis.call("EXPIRE", KEYS[1], 60)
+end
+
+return attempts
+""")
