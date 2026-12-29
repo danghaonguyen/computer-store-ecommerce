@@ -13,8 +13,7 @@ from app.core.security import (
     require_role
     )
 from app.model_database.users.role import Role
-from app.core.redis import redis_client
-from redis.exceptions import RedisError
+from app.core.redis import redis_client, login_script
 
 router = APIRouter(
     prefix="/auth",
@@ -103,7 +102,7 @@ async def login_user(user_data: UserLogin, db: AsyncSession = Depends(get_db)):
 
     if not user or not verify_password(user_data.password, user.password_hash):
 
-        attempts = await redis_client.incr(cache_key)
+        attempts = await login_script(keys=[cache_key])
 
         if attempts == 1:
             await redis_client.expire(cache_key, 60)
