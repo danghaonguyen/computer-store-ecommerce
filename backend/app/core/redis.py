@@ -22,3 +22,37 @@ end
 
 return attempts
 """)
+
+# CHECK IDEMPOTENCY_KEY
+RELEASE_IDEMPOTENCY_KEY_SCRIPT ="""
+local value = redis.call('GET', KEYS[1])
+
+if not value then
+    return 0
+end
+
+local data = cjson.decode(value)
+
+if data['token'] == ARGV[1] then
+    return redis.call('DEL', KEYS[1])
+end
+
+return 0
+ """
+
+# UPDATE COMPLETED 
+UPDATE_IDEMPOTENCY_KEY_SCRIPT = """
+local value = redis.call('GET', KEYS[1])
+
+if not value then
+    return 0
+end
+
+local data = cjson.decode(value)
+
+if data['token'] == ARGV[1] then
+    return redis.call('SET', KEYS[1], ARGV[2], 'EX', ARGV[3])
+end
+
+return 0
+"""
