@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Header
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
+from sqlalchemy.exc import IntegrityError
 
 from app.core.security import require_role
 from app.database.database import get_db
@@ -26,6 +27,9 @@ from app.model_database.promotions.coupon_usage import CouponUsage
 from app.model_database.payments.payment import Payment
 from decimal import Decimal
 from uuid import uuid4
+from redis.exceptions import RedisError
+from app.core.redis import redis_client, RELEASE_IDEMPOTENCY_KEY_SCRIPT, UPDATE_IDEMPOTENCY_KEY_SCRIPT
+import json
 
 
 customer = APIRouter(prefix="/orders", tags=["Orders - Customer"])
@@ -33,32 +37,173 @@ customer = APIRouter(prefix="/orders", tags=["Orders - Customer"])
 # CUSTOMER =============================
 # CREATE ORDER
 @customer.post("", response_model=OrderDetailResponse, status_code=status.HTTP_201_CREATED)
-async def create_order(order_data: OrderCreate, db: AsyncSession = Depends(get_db),
+async def create_order(order_data: OrderCreate, idempotency_key: str = Header(..., alias="Idempotency-Key"),
+                       db: AsyncSession = Depends(get_db),
                        current_user: User = Depends(require_role("CUSTOMER"))
                        ):
-    
-    # Check cart 
-    query = select(Cart).options(
 
-        selectinload(Cart.items)
-        .selectinload(CartItem.product_variant)
-        .selectinload(ProductVariant.product)
+    # ==================================================
+    #1. INITIALIZE IDEMPOTENCY KEY
 
-    ).where(Cart.user_id == current_user.id)
+    cache_key = f"order:idempotency:{current_user.id}:{idempotency_key}"
 
-    result = await db.execute(query)
+    # Generate unique token to identify this request
+    request_token = uuid4().hex
 
-    carts = result.scalar_one_or_none()
-
-    if carts is None:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="Cart is empty")
-
-    if not carts.items:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="Cart is empty")
+    # ==================================================
+    #2. CHECK EXISTING IDEMPOTENCY KEY IN REDIS
 
     try:
+        cached_result = await redis_client.get(cache_key)
+
+        if cached_result:
+
+            # Parse completed order information from Redis
+            cache_data = json.loads(cached_result)
+
+            # ==================================================
+            #3. HANDLE PROCESSING REQUEST
+
+            if cache_data["status"] == "PROCESSING":
+
+                # Check whether the Order was already committed to PostgreSQL
+                query = select(Order).options(
+
+                    selectinload(Order.items),
+                    selectinload(Order.payment)
+                    
+                ).where(
+                    Order.user_id == current_user.id,
+                    Order.idempotency_key == idempotency_key
+                )
+
+                result = await db.execute(query)
+                order_by_idempotency_key = result.scalar_one_or_none()
+
+                if order_by_idempotency_key:
+                    return order_by_idempotency_key
+                
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                                    detail="Order request is being processed")
+
+            # ==================================================
+            #4. HANDLE COMPLETED REQUEST
+
+            # Return existing Order if the request was completed
+            if cache_data["status"] == "COMPLETED":
+
+                # Find Order by id from Redis to query DB
+                query = select(Order).options(
+
+                    selectinload(Order.items),
+                    selectinload(Order.payment)
+
+                ).where(Order.id == cache_data["order_id"],
+                        Order.user_id == current_user.id)
+
+                result = await db.execute(query)
+                order_by_redis_id = result.scalar_one_or_none()
+
+                if order_by_redis_id:
+                    return order_by_redis_id
+
+
+                # Find Order by Idempotency Key to query DB
+                query = select(Order).options(
+                    selectinload(Order.items),
+                    selectinload(Order.payment)
+                ).where(
+                    Order.user_id == current_user.id,
+                    Order.idempotency_key == idempotency_key
+                )
+
+                result = await db.execute(query)
+                order_by_idempotency_key = result.scalar_one_or_none()
+
+                if order_by_idempotency_key:
+                    return order_by_idempotency_key
+
+                raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                                    detail="Completed order could not be found")
+
+    except RedisError:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Order service is temporarily unavailable")
+
+    # ==================================================
+    #5. RECOVER ORDER FROM POSTGRESQL
+
+    # Find existing Order from PostgreSQL when Redis key is missing
+    if not cached_result:
+        query = select(Order).options(
+
+            selectinload(Order.items),
+            selectinload(Order.payment)
+
+        ).where(Order.user_id == current_user.id,
+                Order.idempotency_key == idempotency_key)
+
+        result = await db.execute(query)
+
+        existing_order = result.scalar_one_or_none()
+
+        # Return existing Order to prevent duplicate creation
+        if existing_order:
+            return existing_order
+
+    # ==================================================
+    #6. REGISTER NEW REQUEST IN REDIS
+
+    # Register new order request in Redis using SET NX
+    try:
+        processing_data = {
+            "status": "PROCESSING",
+            "token": request_token
+        }
+
+        is_new_key = await redis_client.set(
+            cache_key,
+            json.dumps(processing_data),
+            nx=True,
+            ex=300)
+
+        # Reject duplicate request if the key already exists
+        if not is_new_key:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                                detail="Order request is already being processed or submitted")
+
+    except RedisError:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Order service is temporarily unavailable")
+
+    # Track whether the Order transaction has been committed
+    order_committed = False
+
+    # ==================================================
+    #7. VALIDATE CART & CART ITEMS
+
+    try:
+        # Check cart 
+        query = select(Cart).options(
+
+            selectinload(Cart.items)
+            .selectinload(CartItem.product_variant)
+            .selectinload(ProductVariant.product)
+
+        ).where(Cart.user_id == current_user.id)
+
+        result = await db.execute(query)
+
+        carts = result.scalar_one_or_none()
+
+        if carts is None:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                                detail="Cart is empty")
+
+        if not carts.items:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                                detail="Cart is empty")
+
         # Check cart items
         for item in carts.items:
             variant = item.product_variant
@@ -72,6 +217,8 @@ async def create_order(order_data: OrderCreate, db: AsyncSession = Depends(get_d
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
                                     detail="Product is inactive")
 
+        # ==================================================
+        #8. CALCULATE ORDER AMOUNT
 
         # Total all product for order
         subtotal = Decimal("0.00")
@@ -154,6 +301,10 @@ async def create_order(order_data: OrderCreate, db: AsyncSession = Depends(get_d
 
         total_amount = subtotal - discount_amount + shipping_fee
 
+
+        # ==================================================
+        #9. CREATE ORDER AND ORDER ITEMS
+
         order_number = f"ORD-{uuid4().hex[:12].upper()}"
 
         new_order = Order(
@@ -165,7 +316,8 @@ async def create_order(order_data: OrderCreate, db: AsyncSession = Depends(get_d
             shipping_fee=shipping_fee,
             discount_amount=discount_amount,
             total_amount=total_amount,
-            items=[]
+            items=[],
+            idempotency_key=idempotency_key
 
         )
 
@@ -194,6 +346,9 @@ async def create_order(order_data: OrderCreate, db: AsyncSession = Depends(get_d
 
 
         await db.flush()
+
+        # ==================================================
+        #10. ALLOCATE INVENTORY
 
         # Allocate inventory for order items
         for order_item in new_order.items:
@@ -237,6 +392,10 @@ async def create_order(order_data: OrderCreate, db: AsyncSession = Depends(get_d
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=f"Insufficient stock for product variant {order_item.product_variant_id}")
 
+
+        # ==================================================
+        #11. CLEAR CART AND APPLY COUPON
+
         for item in carts.items:
             await db.delete(item)
 
@@ -255,7 +414,37 @@ async def create_order(order_data: OrderCreate, db: AsyncSession = Depends(get_d
             coupon.used_count += 1
 
 
+        # ==================================================
+        #12. COMMIT ORDER TRANSACTION
+
         await db.commit()
+        order_committed = True
+
+
+        # ==================================================
+        #13. UPDATE IDEMPOTENCY STATUS IN REDIS
+
+        # Update Idempotency Key status to COMPLETED in Redis
+        try:
+            cache_data = {
+                "status": "COMPLETED",
+                "order_id": new_order.id
+            }
+
+            await redis_client.eval(
+                UPDATE_IDEMPOTENCY_KEY_SCRIPT,
+                1,
+                cache_key,
+                request_token,
+                json.dumps(cache_data),
+                300
+            )
+        except RedisError:
+            pass
+
+        # ==================================================
+        #14. REFRESH AND FETCH ORDER
+
         await db.refresh(new_order)
 
         order_query = select(Order).options( 
@@ -268,8 +457,101 @@ async def create_order(order_data: OrderCreate, db: AsyncSession = Depends(get_d
         result = await db.execute(order_query)
         order_result = result.scalar_one()
 
+    # ==================================================
+    #15. HANDLE HTTP EXCEPTION
+
+    # Handle business errors and rollback failed transaction
+    except HTTPException:
+        await db.rollback()
+
+        if not order_committed:
+            try:
+                await redis_client.eval(
+                    RELEASE_IDEMPOTENCY_KEY_SCRIPT,
+                    1,
+                    cache_key,
+                    request_token
+                )
+
+            except RedisError:
+                pass
+
+        raise
+
+    # ==================================================
+    #16. HANDLE INTEGRITY ERROR
+    
+    # Handle duplicate Idempotency Key in PostgreSQL
+    except IntegrityError:
+        await db.rollback()
+
+        # Find the Order created by another request
+        query = select(Order).options(
+            selectinload(Order.items),
+            selectinload(Order.payment)
+        ).where(
+            Order.user_id == current_user.id,
+            Order.idempotency_key == idempotency_key
+        )
+
+        result = await db.execute(query)
+        order_by_idempotency_key = result.scalar_one_or_none()
+
+        if order_by_idempotency_key:
+
+            cache_data = {
+                "status": "COMPLETED",
+                "order_id": order_by_idempotency_key.id
+            }
+
+            try:
+                await redis_client.eval(
+                    UPDATE_IDEMPOTENCY_KEY_SCRIPT,
+                    1,
+                    cache_key,
+                    request_token,
+                    json.dumps(cache_data),
+                    300
+                )
+            except RedisError:
+                pass
+
+            return order_by_idempotency_key
+
+        # Release Redis key if this request still owns it
+        try:
+            await redis_client.eval(
+                RELEASE_IDEMPOTENCY_KEY_SCRIPT,
+                1,
+                cache_key,
+                request_token
+            )
+        except RedisError:
+            pass
+
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to create order due to a database conflict"
+        )
+    # ==================================================
+    #17. HANDLE UNEXPECTED EXCEPTION
+
+    # Handle unexpected errors and rollback failed transaction
     except Exception:
         await db.rollback()
+
+        if not order_committed:
+            try:
+                await redis_client.eval(
+                    RELEASE_IDEMPOTENCY_KEY_SCRIPT,
+                    1,
+                    cache_key,
+                    request_token
+                )
+
+            except RedisError:
+                pass
+
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                                     detail="Failed to create order")
 
@@ -284,7 +566,7 @@ async def get_order(db: AsyncSession = Depends(get_db),
 
     query = select(Order).options(
         selectinload(Order.items),
-        selectinload(Order.payment)
+        selectinload(Order.payment).selectinload(Payment.transactions)
     ).where(Order.user_id == current_user.id)
 
     result = await db.execute(query)
@@ -301,7 +583,7 @@ async def get_order_id(order_id: int, db: AsyncSession = Depends(get_db),
     
     query = select(Order).options(
         selectinload(Order.items),
-        selectinload(Order.payment)
+        selectinload(Order.payment).selectinload(Payment.transactions)
     ).where(
         Order.id == order_id,
         Order.user_id == current_user.id
