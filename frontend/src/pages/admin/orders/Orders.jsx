@@ -15,10 +15,10 @@ import './Orders.css';
 
 const statusLabels = {
     PENDING: 'Chờ xác nhận',
-    CONFIRMED: 'Đã xác nhận',
     PROCESSING: 'Đang xử lý',
     SHIPPED: 'Đang giao hàng',
     DELIVERED: 'Đã giao hàng',
+    CANCELLED: 'Đã hủy',
 };
 
 const PAGE_SIZE_OPTIONS = [5, 10, 15];
@@ -298,10 +298,10 @@ function Orders() {
                 >
                     <option value="ALL">Tất cả trạng thái</option>
                     <option value="PENDING">Chờ xác nhận</option>
-                    <option value="CONFIRMED">Đã xác nhận</option>
                     <option value="PROCESSING">Đang xử lý</option>
                     <option value="SHIPPED">Đang giao hàng</option>
                     <option value="DELIVERED">Đã giao hàng</option>
+                    <option value="CANCELLED">Đã hủy</option>
                 </select>
             </div>
 
@@ -424,9 +424,8 @@ function Orders() {
                                 <button
                                     key={page}
                                     type="button"
-                                    className={`orders-page-button ${
-                                        safeCurrentPage === page ? 'active' : ''
-                                    }`}
+                                    className={`orders-page-button ${safeCurrentPage === page ? 'active' : ''
+                                        }`}
                                     onClick={() => setCurrentPage(page)}
                                 >
                                     {page}

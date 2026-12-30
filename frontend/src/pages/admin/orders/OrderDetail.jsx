@@ -9,10 +9,10 @@ import './OrderDetail.css';
 
 const statusLabels = {
   PENDING: 'Chờ xác nhận',
-  CONFIRMED: 'Đã xác nhận',
   PROCESSING: 'Đang xử lý',
   SHIPPED: 'Đang giao hàng',
   DELIVERED: 'Đã giao hàng',
+  CANCELLED: 'Đã hủy',
 };
 
 const paymentStatusLabels = {
@@ -29,8 +29,7 @@ const paymentMethodLabels = {
 };
 
 const allowedTransitions = {
-  PENDING: 'CONFIRMED',
-  CONFIRMED: 'PROCESSING',
+  PENDING: 'PROCESSING',
   PROCESSING: 'SHIPPED',
   SHIPPED: 'DELIVERED',
 };
@@ -323,7 +322,7 @@ function OrderDetail() {
               </div>
             ) : (
               <div className="order-history-list">
-                {history.map((item) => (
+                {[...history].reverse().map((item) => (
                   <div className="order-history-item" key={item.id}>
                     <div className="order-history-marker" />
 
