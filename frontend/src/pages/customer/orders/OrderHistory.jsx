@@ -16,13 +16,11 @@ import './OrderHistory.css';
 const ORDERS_PER_PAGE = 2;
 
 const orderStatuses = [
-    { value: 'PENDING', label: 'Chờ xác nhận' },
-    { value: 'CONFIRMED', label: 'Đã xác nhận' },
+    { value: 'PENDING', label: 'Chờ xử lý' },
     { value: 'PROCESSING', label: 'Đang xử lý' },
     { value: 'SHIPPED', label: 'Đang giao hàng' },
     { value: 'DELIVERED', label: 'Đã giao hàng' },
     { value: 'CANCELLED', label: 'Đã hủy' },
-    { value: 'FAILED', label: 'Thất bại' },
 ];
 
 function formatPrice(price) {
@@ -107,6 +105,7 @@ function FilterDropdown({
     placeholder,
     ariaLabel,
     onChange,
+    className = '',
 }) {
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef(null);
@@ -147,9 +146,8 @@ function FilterDropdown({
 
     return (
         <div
-            className={`orders-filter custom-dropdown ${
-                isOpen ? 'dropdown-open' : ''
-            }`}
+            className={`orders-filter custom-dropdown ${className} ${isOpen ? 'dropdown-open' : ''
+                }`}
             ref={dropdownRef}
         >
             <Icon size={17} className="dropdown-leading-icon" />
@@ -185,9 +183,8 @@ function FilterDropdown({
                             <button
                                 type="button"
                                 key={option.value || 'all'}
-                                className={`dropdown-option ${
-                                    isSelected ? 'selected' : ''
-                                }`}
+                                className={`dropdown-option ${isSelected ? 'selected' : ''
+                                    }`}
                                 onClick={() => handleSelect(option.value)}
                                 role="option"
                                 aria-selected={isSelected}
@@ -386,6 +383,7 @@ function OrderHistory() {
                             placeholder="Tất cả sản phẩm"
                             ariaLabel="Lọc đơn hàng theo sản phẩm"
                             onChange={setProductFilter}
+                            className="orders-product-filter"
                         />
                     </div>
                 )}
@@ -551,11 +549,10 @@ function OrderHistory() {
                                         <button
                                             type="button"
                                             key={page}
-                                            className={`pagination-number ${
-                                                currentPage === page
-                                                    ? 'active'
-                                                    : ''
-                                            }`}
+                                            className={`pagination-number ${currentPage === page
+                                                ? 'active'
+                                                : ''
+                                                }`}
                                             onClick={() =>
                                                 handlePageChange(page)
                                             }

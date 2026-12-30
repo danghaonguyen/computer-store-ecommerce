@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 
 import orderService from '../../../services/customer/orderService';
-import { createPayment } from '../../../services/customer/paymentService';
+import { createPayment, getPaymentCheckout } from '../../../services/customer/paymentService';
 import { getOrderShipment } from '../../../services/customer/shipmentService';
 import './OrderDetail.css';
 
@@ -22,18 +22,14 @@ function formatStatus(status) {
   if (!status) return 'Chưa xác định';
 
   const statusLabels = {
+    // Order statuses
     PENDING: 'Chờ xử lý',
-    CONFIRMED: 'Đã xác nhận',
     PROCESSING: 'Đang xử lý',
     SHIPPED: 'Đang giao hàng',
     DELIVERED: 'Đã giao hàng',
-    COMPLETED: 'Hoàn thành',
     CANCELLED: 'Đã hủy',
-    FAILED: 'Thất bại',
-    REFUNDED: 'Đã hoàn tiền',
-    PAID: 'Đã thanh toán',
-    UNPAID: 'Chưa thanh toán',
-    WAITING: 'Đang chờ',
+
+    // Shipment statuses
     PICKED_UP: 'Đã lấy hàng',
     IN_TRANSIT: 'Đang vận chuyển',
     OUT_FOR_DELIVERY: 'Đang giao đến bạn',
@@ -84,7 +80,7 @@ function OrderDetail() {
     } catch (error) {
       toast.error(
         error.response?.data?.detail ||
-          'Không thể tải thông tin chi tiết đơn hàng.'
+        'Không thể tải thông tin chi tiết đơn hàng.'
       );
       setOrder(null);
     } finally {
@@ -109,7 +105,7 @@ function OrderDetail() {
     } catch (error) {
       toast.error(
         error.response?.data?.detail ||
-          'Không thể hủy đơn hàng này.'
+        'Không thể hủy đơn hàng này.'
       );
     } finally {
       setIsCancelling(false);
@@ -194,7 +190,33 @@ function OrderDetail() {
     } catch (error) {
       toast.error(
         error.response?.data?.detail ||
-          'Không thể tạo yêu cầu thanh toán.'
+        'Không thể tạo yêu cầu thanh toán.'
+      );
+    } finally {
+      setIsPaying(false);
+    }
+  };
+
+  const handleContinuePayment = async () => {
+    setIsPaying(true);
+
+    try {
+      const transaction = order.payment?.transactions?.find(
+        (item) => item.transaction_status === 'PENDING'
+      );
+
+      if (!transaction) {
+        toast.error('Không tìm thấy giao dịch đang chờ thanh toán.');
+        return;
+      }
+
+      const paymentData = await getPaymentCheckout(transaction.id);
+
+      sessionStorage.setItem('payment_transaction_id', transaction.id);
+      window.location.href = paymentData.payment_url;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.detail || 'Không thể mở lại trang thanh toán.'
       );
     } finally {
       setIsPaying(false);
@@ -390,7 +412,7 @@ function OrderDetail() {
 
           {history.length > 0 ? (
             <div className="order-history-list">
-              {[...history].reverse().map((item) => (
+              {history.map((item) => (
                 <div className="order-history-item" key={item.id}>
                   <div className="order-history-marker" />
 
@@ -427,16 +449,31 @@ function OrderDetail() {
               </button>
             )}
 
-          {order.status === 'PENDING' && (
-            <button
-              type="button"
-              className="order-cancel-button"
-              onClick={handleCancelOrder}
-              disabled={isCancelling}
-            >
-              {isCancelling ? 'Đang hủy...' : 'Hủy đơn hàng'}
-            </button>
-          )}
+          {order.status === 'PENDING' &&
+            order.payment?.transactions?.some(
+              (item) => item.transaction_status === 'PENDING'
+            ) && (
+              <button
+                type="button"
+                className="order-pay-button"
+                onClick={handleContinuePayment}
+                disabled={isPaying}
+              >
+                {isPaying ? 'Đang xử lý...' : 'Tiếp tục thanh toán'}
+              </button>
+            )}
+
+          {order.status === 'PENDING' &&
+            order.payment?.payment_status === 'FAILED' && (
+              <button
+                type="button"
+                className="order-cancel-button"
+                onClick={handleCancelOrder}
+                disabled={isCancelling}
+              >
+                {isCancelling ? 'Đang hủy...' : 'Hủy đơn hàng'}
+              </button>
+            )}
         </div>
       </div>
     </div>
