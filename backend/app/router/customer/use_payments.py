@@ -15,6 +15,7 @@ from app.database.database import get_db
 from app.model_database.orders.order import Order
 from app.model_database.payments.payment import Payment
 from app.model_database.payments.payment_transaction import PaymentTransaction
+from app.model_database.orders.order_status_history import OrderStatusHistory
 from app.model_database.users.user import User
 from app.schemas.payment import (
     PaymentCheckoutResponse,
@@ -89,12 +90,15 @@ async def create_payment(
             detail="Only pending orders can be paid",
         )
 
-    amount = int(order.total_amount)
-    if Decimal(amount) != order.total_amount or not (1000 <= amount <= 10_000_000):
+    amount_decimal = Decimal(str(order.total_amount))
+
+    if amount_decimal != amount_decimal.to_integral_value() or amount_decimal <= 0:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid order amount",
         )
+
+    amount = int(amount_decimal)
 
     payment = (
         await db.execute(
@@ -187,6 +191,9 @@ async def create_payment(
             detail="ZaloPay did not return payment URL",
         )
 
+    # Lưu payment URL vào PaymentTransaction
+    tx_db.payment_url = payment_url
+
     await db.commit()
     return PaymentCheckoutResponse(
         payment_id=payment_id,
@@ -197,6 +204,52 @@ async def create_payment(
         payment_url=payment_url,
     )
 
+# RECOVER PAYMENT CHECKOUT
+@customer.get("/transactions/{transaction_id}/checkout", response_model=PaymentCheckoutResponse)
+async def get_payment_checkout(
+    transaction_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_role("CUSTOMER"))):
+
+    query = (
+        select(PaymentTransaction)
+        .options(selectinload(PaymentTransaction.payment))
+        .join(Payment)
+        .join(Order)
+        .where(
+            PaymentTransaction.id == transaction_id,
+            Order.user_id == current_user.id,
+        )
+    )
+
+    transaction = (await db.execute(query)).scalar_one_or_none()
+
+    if transaction is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Payment transaction not found",
+        )
+
+    if transaction.transaction_status != "PENDING":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Payment transaction is not pending",
+        )
+
+    if not transaction.payment_url:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Payment URL not available",
+        )
+
+    return PaymentCheckoutResponse(
+        payment_id=transaction.payment_id,
+        transaction_id=transaction.id,
+        transaction_code=transaction.transaction_code,
+        payment_status=transaction.transaction_status,
+        amount=transaction.amount,
+        payment_url=transaction.payment_url,
+    )
 
 # CHECK ZALOPAY PAYMENT STATUS
 @customer.get(
@@ -259,6 +312,15 @@ async def check_payment_status(
             )
         ).scalar_one()
         order.status = "PROCESSING"
+
+        db.add(
+            OrderStatusHistory(
+                order_id=order.id,
+                changed_by=current_user.id,
+                status="PROCESSING",
+                note="Payment successful via ZaloPay"
+            )
+        )
     elif return_code == 3:
         pass
     else:
@@ -327,6 +389,14 @@ async def zalopay_callback(
     payment.payment_status = "SUCCESS"
     payment.paid_at = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
     payment.order.status = "PROCESSING"
+    db.add(
+    OrderStatusHistory(
+        order_id=payment.order.id,
+        changed_by=payment.order.user_id,
+        status="PROCESSING",
+        note="Payment successful via ZaloPay callback"
+        )
+    )
     transaction.gateway_response = json.dumps(decoded, ensure_ascii=False)
 
     await db.commit()
