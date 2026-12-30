@@ -1,6 +1,5 @@
-
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import useCartStore from '../../../stores/cartStore';
@@ -8,6 +7,7 @@ import orderService from '../../../services/customer/orderService';
 import { validateCoupon } from '../../../services/customer/couponService';
 import {
   createPayment,
+  getPaymentCheckout,
   checkPaymentStatus,
 } from '../../../services/customer/paymentService';
 
@@ -29,10 +29,14 @@ function Checkout() {
   const isLoading = useCartStore((state) => state.isLoading);
   const fetchCart = useCartStore((state) => state.fetchCart);
 
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const [formData, setFormData] = useState(initialForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [order, setOrder] = useState(null);
   const [orderError, setOrderError] = useState('');
+  const [isRestoringOrder, setIsRestoringOrder] = useState(true);
 
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false);
@@ -42,9 +46,92 @@ function Checkout() {
   const [paymentError, setPaymentError] = useState('');
   const [isCheckingPayment, setIsCheckingPayment] = useState(false);
 
+  // Load Cart.
   useEffect(() => {
     fetchCart();
   }, [fetchCart]);
+
+  // Restore previously created Order.
+  useEffect(() => {
+    const restoreOrder = async () => {
+      // Start a new Checkout from Cart.
+      if (searchParams.get('new') === 'true') {
+        // Clear previous checkout session.
+        sessionStorage.removeItem('checkout_order_id');
+        sessionStorage.removeItem('checkout_idempotency_key');
+
+        setIsRestoringOrder(false);
+        setSearchParams({}, { replace: true });
+
+        return;
+      }
+
+      const orderId = sessionStorage.getItem('checkout_order_id');
+
+      if (!orderId) {
+        setIsRestoringOrder(false);
+        return;
+      }
+
+      try {
+        const existingOrder = await orderService.getOrderDetail(orderId);
+
+        setOrder(existingOrder);
+
+        // Restore Payment information.
+        if (existingOrder.payment) {
+          const existingPayment = existingOrder.payment;
+          const transactions = existingPayment.transactions || [];
+
+          // Get the latest transaction.
+          const existingTransaction = [...transactions].sort(
+            (a, b) =>
+              new Date(b.created_at).getTime() -
+              new Date(a.created_at).getTime()
+          )[0];
+
+          let paymentUrl = null;
+
+          // Restore ZaloPay payment URL if transaction is pending.
+          if (
+            existingTransaction &&
+            existingTransaction.transaction_status === 'PENDING'
+          ) {
+            try {
+              const checkoutData = await getPaymentCheckout(
+                existingTransaction.id
+              );
+
+              paymentUrl = checkoutData.payment_url;
+            } catch (error) {
+              console.error('Cannot restore payment URL:', error);
+            }
+          }
+
+          setPayment({
+            payment_id: existingPayment.id,
+            transaction_id: existingTransaction?.id ?? null,
+            transaction_code: existingTransaction?.transaction_code ?? null,
+            payment_status: existingPayment.payment_status,
+            amount: existingPayment.amount,
+            payment_url: paymentUrl,
+          });
+
+          setPaymentStatus(existingPayment.payment_status);
+        }
+      } catch (error) {
+        console.error('Cannot restore checkout order:', error);
+
+        setOrderError(
+          'Không thể tải thông tin đơn hàng. Vui lòng thử lại.'
+        );
+      } finally {
+        setIsRestoringOrder(false);
+      }
+    };
+
+    restoreOrder();
+  }, [searchParams, setSearchParams]);
 
   const items = cart?.items || [];
 
@@ -106,6 +193,7 @@ function Checkout() {
       });
 
       setAppliedCoupon(result);
+
       toast.success('Áp dụng mã giảm giá thành công!');
     } catch (error) {
       setAppliedCoupon(null);
@@ -117,6 +205,8 @@ function Checkout() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (isSubmitting || order || isRestoringOrder) return;
 
     if (items.length === 0) {
       toast.error('Giỏ hàng của bạn đang trống.');
@@ -135,34 +225,65 @@ function Checkout() {
       coupon_code: appliedCoupon?.code || null,
     };
 
-    let createdOrder = null;
-
     try {
       setIsSubmitting(true);
       setOrderError('');
       setPaymentError('');
 
-      createdOrder = await orderService.createOrder(payload);
+      // 1. Get or create Idempotency Key.
+      let idempotencyKey = sessionStorage.getItem(
+        'checkout_idempotency_key'
+      );
+
+      if (!idempotencyKey) {
+        idempotencyKey = crypto.randomUUID();
+
+        sessionStorage.setItem(
+          'checkout_idempotency_key',
+          idempotencyKey
+        );
+      }
+
+      // 2. Create Order.
+      const createdOrder = await orderService.createOrder(
+        payload,
+        idempotencyKey
+      );
+
+      // 3. Save Order ID for page reload recovery.
+      sessionStorage.setItem(
+        'checkout_order_id',
+        String(createdOrder.id)
+      );
+
+      // 4. Remove Idempotency Key after successful Order creation.
+      sessionStorage.removeItem('checkout_idempotency_key');
+
+      // 5. Display Order confirmation.
       setOrder(createdOrder);
 
-      const createdPayment = await createPayment(createdOrder.id);
+      // 6. Create Payment.
+      try {
+        const createdPayment = await createPayment(createdOrder.id);
 
-      setPayment(createdPayment);
-      setPaymentStatus(createdPayment.payment_status);
+        setPayment(createdPayment);
+        setPaymentStatus(createdPayment.payment_status);
 
-      toast.success('Đặt hàng thành công!');
-    } catch (error) {
-      const message = getErrorMessage(error);
+        toast.success('Đặt hàng thành công!');
+      } catch (error) {
+        const message = getErrorMessage(error);
 
-      if (createdOrder) {
         setPaymentError(message);
+
         toast.error(
           'Đơn hàng đã được tạo nhưng không thể khởi tạo thanh toán.'
         );
-      } else {
-        setOrderError(message);
-        toast.error(message);
       }
+    } catch (error) {
+      const message = getErrorMessage(error);
+
+      setOrderError(message);
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -170,7 +291,9 @@ function Checkout() {
 
   const handlePayWithZaloPay = () => {
     if (!payment?.payment_url || !payment?.transaction_id) {
-      toast.error('Không tìm thấy thông tin thanh toán ZaloPay.');
+      toast.error(
+        'Không tìm thấy đường dẫn thanh toán ZaloPay.'
+      );
       return;
     }
 
@@ -183,16 +306,30 @@ function Checkout() {
   };
 
   const handleCheckPayment = async () => {
-    if (!payment?.transaction_id) return;
+    if (!payment?.transaction_id) {
+      toast.error('Không tìm thấy mã giao dịch.');
+      return;
+    }
 
     try {
       setIsCheckingPayment(true);
 
-      const result = await checkPaymentStatus(payment.transaction_id);
+      const result = await checkPaymentStatus(
+        payment.transaction_id
+      );
 
       setPaymentStatus(result.payment_status);
 
+      setPayment((prev) => ({
+        ...prev,
+        payment_status: result.payment_status,
+      }));
+
       if (result.payment_status === 'SUCCESS') {
+        sessionStorage.removeItem('payment_transaction_id');
+        sessionStorage.removeItem('checkout_order_id');
+        sessionStorage.removeItem('checkout_idempotency_key');
+
         toast.success('Thanh toán thành công!');
       } else if (result.payment_status === 'FAILED') {
         toast.error('Thanh toán thất bại.');
@@ -206,7 +343,8 @@ function Checkout() {
     }
   };
 
-  if (isLoading) {
+  // Wait for Order restoration and Cart loading.
+  if (isLoading || isRestoringOrder) {
     return (
       <div className="checkout-page">
         <div className="checkout-loading">
@@ -217,14 +355,14 @@ function Checkout() {
     );
   }
 
+  // Display restored or newly created Order.
   if (order) {
     return (
       <div className="checkout-page">
         <div className="checkout-success">
           <div
-            className={`checkout-success-icon ${
-              paymentStatus === 'SUCCESS' ? 'is-success' : ''
-            }`}
+            className={`checkout-success-icon ${paymentStatus === 'SUCCESS' ? 'is-success' : ''
+              }`}
           >
             ✓
           </div>
@@ -255,7 +393,11 @@ function Checkout() {
 
             <div className="checkout-success-row">
               <span>Trạng thái đơn hàng</span>
-              <strong>{order.status}</strong>
+              <strong>
+                {order.status === 'PENDING'
+                  ? 'Chờ thanh toán'
+                  : order.status}
+              </strong>
             </div>
 
             <div className="checkout-success-row">
@@ -272,7 +414,9 @@ function Checkout() {
 
                 <div className="checkout-success-row">
                   <span>Mã giao dịch</span>
-                  <strong>{payment.transaction_code}</strong>
+                  <strong>
+                    {payment.transaction_code || 'Chưa có'}
+                  </strong>
                 </div>
               </>
             )}
@@ -289,10 +433,15 @@ function Checkout() {
             <div className="checkout-payment">
               <div className="checkout-payment-heading">
                 <div>
-                  <span className="checkout-eyebrow">Phương thức thanh toán</span>
+                  <span className="checkout-eyebrow">
+                    Phương thức thanh toán
+                  </span>
                   <h2>Thanh toán qua ZaloPay</h2>
                 </div>
-                <span className="checkout-zalopay-label">ZaloPay</span>
+
+                <span className="checkout-zalopay-label">
+                  ZaloPay
+                </span>
               </div>
 
               <div className="checkout-payment-amount">
@@ -302,33 +451,40 @@ function Checkout() {
 
               {paymentStatus === 'FAILED' ? (
                 <p className="checkout-payment-message">
-                  Thanh toán thất bại. Vui lòng kiểm tra lại đơn hàng hoặc liên hệ bộ phận hỗ trợ.
+                  Thanh toán thất bại. Vui lòng kiểm tra lại đơn hàng
+                  hoặc liên hệ bộ phận hỗ trợ.
                 </p>
               ) : (
                 <>
                   <p className="checkout-payment-message">
-                    Tiếp tục đến ZaloPay để hoàn tất thanh toán.
+                    {payment.payment_url
+                      ? 'Tiếp tục đến ZaloPay để hoàn tất thanh toán.'
+                      : 'Đơn hàng đã có thông tin thanh toán. Bạn có thể kiểm tra trạng thái giao dịch bên dưới.'}
                   </p>
 
                   <div className="checkout-payment-actions">
-                    <button
-                      type="button"
-                      className="checkout-submit-button"
-                      onClick={handlePayWithZaloPay}
-                    >
-                      Thanh toán bằng ZaloPay
-                    </button>
+                    {payment.payment_url && (
+                      <button
+                        type="button"
+                        className="checkout-submit-button"
+                        onClick={handlePayWithZaloPay}
+                      >
+                        Thanh toán bằng ZaloPay
+                      </button>
+                    )}
 
-                    <button
-                      type="button"
-                      className="checkout-secondary-button"
-                      onClick={handleCheckPayment}
-                      disabled={isCheckingPayment}
-                    >
-                      {isCheckingPayment
-                        ? 'Đang kiểm tra thanh toán...'
-                        : 'Kiểm tra trạng thái thanh toán'}
-                    </button>
+                    {payment.transaction_id && (
+                      <button
+                        type="button"
+                        className="checkout-secondary-button"
+                        onClick={handleCheckPayment}
+                        disabled={isCheckingPayment}
+                      >
+                        {isCheckingPayment
+                          ? 'Đang kiểm tra thanh toán...'
+                          : 'Kiểm tra trạng thái thanh toán'}
+                      </button>
+                    )}
                   </div>
                 </>
               )}
@@ -343,9 +499,75 @@ function Checkout() {
 
           {!payment && (
             <div className="checkout-payment-error">
-              Đơn hàng đã được tạo nhưng không thể khởi tạo thanh toán.
-              Vui lòng liên hệ bộ phận hỗ trợ trước khi thực hiện thanh toán khác.
+              <strong>Đơn hàng đã được tạo thành công!</strong>
+              <p>Mã đơn hàng: {order.order_number}</p>
+              <p>
+                Đơn hàng đang chờ thanh toán. Vui lòng thử lại sau
+                hoặc liên hệ hỗ trợ.
+              </p>
             </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+   if (orderError) {
+    const isUnpaidOrderError =
+      orderError === 'You already have an unpaid order.';
+
+    return (
+      <div className="checkout-page">
+        <div className="checkout-error">
+          {isUnpaidOrderError ? (
+            <>
+              <div className="checkout-error-icon">!</div>
+
+              <span className="checkout-eyebrow">
+                Không thể tạo đơn hàng mới
+              </span>
+
+              <h1>Bạn đang có đơn hàng chưa thanh toán</h1>
+
+              <p>
+                Bạn hiện có một đơn hàng đang chờ xử lý thanh toán.
+                Vui lòng kiểm tra lịch sử đơn hàng để tiếp tục thanh toán
+                hoặc hủy đơn hàng trước khi đặt đơn mới.
+              </p>
+
+              <div className="checkout-error-actions">
+                <Link
+                  to="/orders"
+                  className="checkout-submit-button"
+                >
+                  Xem lịch sử đơn hàng
+                </Link>
+
+                <Link
+                  to="/products"
+                  className="checkout-back-link"
+                >
+                  Tiếp tục mua sắm
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="checkout-error-icon">!</div>
+
+              <h1>Không thể tạo đơn hàng</h1>
+
+              <p>{orderError}</p>
+
+              <div className="checkout-error-actions">
+                <Link
+                  to="/cart"
+                  className="checkout-submit-button"
+                >
+                  Quay lại giỏ hàng
+                </Link>
+              </div>
+            </>
           )}
         </div>
       </div>
@@ -358,7 +580,9 @@ function Checkout() {
         <div className="checkout-empty">
           <div className="checkout-empty-icon">🛒</div>
           <h1>Giỏ hàng đang trống</h1>
-          <p>Vui lòng thêm sản phẩm vào giỏ hàng trước khi thanh toán.</p>
+          <p>
+            Vui lòng thêm sản phẩm vào giỏ hàng trước khi thanh toán.
+          </p>
 
           <Link to="/products" className="checkout-submit-button">
             Khám phá sản phẩm
@@ -391,12 +615,6 @@ function Checkout() {
           </div>
         </div>
 
-        {orderError && (
-          <div className="checkout-error">
-            {orderError}
-          </div>
-        )}
-
         <form className="checkout-layout" onSubmit={handleSubmit}>
           <div className="checkout-form">
             <section className="checkout-section">
@@ -410,7 +628,9 @@ function Checkout() {
 
               <div className="checkout-fields-grid">
                 <div className="checkout-field">
-                  <label htmlFor="recipient_name">Họ và tên người nhận *</label>
+                  <label htmlFor="recipient_name">
+                    Họ và tên người nhận *
+                  </label>
                   <input
                     id="recipient_name"
                     name="recipient_name"
@@ -425,7 +645,9 @@ function Checkout() {
                 </div>
 
                 <div className="checkout-field">
-                  <label htmlFor="recipient_phone">Số điện thoại *</label>
+                  <label htmlFor="recipient_phone">
+                    Số điện thoại *
+                  </label>
                   <input
                     id="recipient_phone"
                     name="recipient_phone"
@@ -456,7 +678,9 @@ function Checkout() {
                 </div>
 
                 <div className="checkout-field">
-                  <label htmlFor="shipping_district">Quận / Huyện *</label>
+                  <label htmlFor="shipping_district">
+                    Quận / Huyện *
+                  </label>
                   <input
                     id="shipping_district"
                     name="shipping_district"
@@ -470,7 +694,9 @@ function Checkout() {
                 </div>
 
                 <div className="checkout-field">
-                  <label htmlFor="shipping_ward">Phường / Xã *</label>
+                  <label htmlFor="shipping_ward">
+                    Phường / Xã *
+                  </label>
                   <input
                     id="shipping_ward"
                     name="shipping_ward"
@@ -484,7 +710,9 @@ function Checkout() {
                 </div>
 
                 <div className="checkout-field">
-                  <label htmlFor="shipping_address">Địa chỉ cụ thể *</label>
+                  <label htmlFor="shipping_address">
+                    Địa chỉ cụ thể *
+                  </label>
                   <input
                     id="shipping_address"
                     name="shipping_address"
@@ -517,7 +745,9 @@ function Checkout() {
                 <span className="checkout-section-number">02</span>
                 <div>
                   <h2>Mã giảm giá</h2>
-                  <p>Bạn có mã giảm giá? Hãy áp dụng cho đơn hàng.</p>
+                  <p>
+                    Bạn có mã giảm giá? Hãy áp dụng cho đơn hàng.
+                  </p>
                 </div>
               </div>
 
@@ -536,10 +766,13 @@ function Checkout() {
                   type="button"
                   onClick={handleApplyCoupon}
                   disabled={
-                    isValidatingCoupon || !formData.coupon_code.trim()
+                    isValidatingCoupon ||
+                    !formData.coupon_code.trim()
                   }
                 >
-                  {isValidatingCoupon ? 'Đang kiểm tra...' : 'Áp dụng mã'}
+                  {isValidatingCoupon
+                    ? 'Đang kiểm tra...'
+                    : 'Áp dụng mã'}
                 </button>
               </div>
 
@@ -568,7 +801,8 @@ function Checkout() {
                 <div className="checkout-summary-item" key={item.id}>
                   <div className="checkout-summary-item-info">
                     <h3>
-                      {item.product_variant.variant_name || 'Phiên bản sản phẩm'}
+                      {item.product_variant.variant_name ||
+                        'Phiên bản sản phẩm'}
                     </h3>
                     <p>Mã SKU: {item.product_variant.sku}</p>
                     <span>Số lượng: {item.quantity}</span>
@@ -576,7 +810,8 @@ function Checkout() {
 
                   <strong>
                     {formatPrice(
-                      Number(item.product_variant.price) * item.quantity
+                      Number(item.product_variant.price) *
+                      item.quantity
                     )}
                   </strong>
                 </div>
@@ -618,15 +853,18 @@ function Checkout() {
             </div>
 
             <p className="checkout-summary-note">
-              Phí vận chuyển, mức giảm giá và tổng tiền cuối cùng sẽ được hệ thống tính toán.
+              Phí vận chuyển, mức giảm giá và tổng tiền cuối cùng
+              sẽ được hệ thống tính toán.
             </p>
 
             <button
               type="submit"
               className="checkout-submit-button"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isRestoringOrder}
             >
-              {isSubmitting ? 'Đang tạo đơn hàng...' : 'Đặt hàng'}
+              {isSubmitting
+                ? 'Đang tạo đơn hàng...'
+                : 'Đặt hàng'}
             </button>
 
             <Link to="/cart" className="checkout-back-link">
