@@ -111,8 +111,6 @@ class OrderDetailResponse(OrderResponse):
 class OrderStatusUpdate(BaseModel):
     
     status: Literal[
-        "CONFIRMED",
-        "PROCESSING",
         "SHIPPED",
         "DELIVERED"
     ]
