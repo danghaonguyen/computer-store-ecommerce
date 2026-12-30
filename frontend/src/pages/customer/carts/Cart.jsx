@@ -253,7 +253,7 @@ function Cart() {
                 Phí vận chuyển và các khoản phụ phí khác (nếu có) sẽ được tính trong quá trình thanh toán.
               </p>
 
-              <Link to="/checkout" className="cart-checkout-button">
+              <Link to="/checkout?new=true" className="cart-checkout-button">
                 Tiến hành thanh toán
                 <ArrowRight size={18} />
               </Link>
