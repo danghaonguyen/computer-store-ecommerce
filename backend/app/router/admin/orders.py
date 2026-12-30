@@ -45,11 +45,8 @@ async def update_order_status(order_id: int, order_data: OrderStatusUpdate,
 
 
         allowed_transitions = {
-
-            "PENDING" : ["CONFIRMED"],
-            "CONFIRMED" : ["PROCESSING"],
-            "PROCESSING" : ["SHIPPED"],
-            "SHIPPED" : ["DELIVERED"]
+            "PROCESSING": ["SHIPPED"],
+            "SHIPPED": ["DELIVERED"]
         }
 
         if order_data.status not in allowed_transitions.get(order.status, []):
