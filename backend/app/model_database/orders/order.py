@@ -8,7 +8,8 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
-    func
+    func,
+    UniqueConstraint
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -26,6 +27,15 @@ if TYPE_CHECKING:
 class Order(Base):
 
     __tablename__ = "orders"
+
+
+    __table_args__ = (
+    UniqueConstraint(
+        "user_id",
+        "idempotency_key",
+        name="uq_order_user_idempotency_key"
+        ),
+    )
 
     id: Mapped[int] = mapped_column(
         Integer,
@@ -152,4 +162,9 @@ class Order(Base):
     payment: Mapped["Payment | None"] = relationship(
         back_populates="order",
         uselist=False
+    )
+
+    idempotency_key: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
     )
