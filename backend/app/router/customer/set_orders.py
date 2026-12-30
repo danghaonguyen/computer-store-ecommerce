@@ -15,6 +15,7 @@ from app.model_database.orders.order_status_history import OrderStatusHistory
 from app.model_database.users.user import User
 from app.model_database.inventory.inventory import Inventory
 from app.model_database.orders.order_item_inventory import OrderItemInventory
+from app.model_database.payments.payment_transaction import PaymentTransaction
 from app.schemas.order import (
     OrderCreate, 
     OrderDetailResponse, 
@@ -70,7 +71,7 @@ async def create_order(order_data: OrderCreate, idempotency_key: str = Header(..
                 query = select(Order).options(
 
                     selectinload(Order.items),
-                    selectinload(Order.payment)
+                    selectinload(Order.payment).selectinload(Payment.transactions)
                     
                 ).where(
                     Order.user_id == current_user.id,
@@ -81,6 +82,24 @@ async def create_order(order_data: OrderCreate, idempotency_key: str = Header(..
                 order_by_idempotency_key = result.scalar_one_or_none()
 
                 if order_by_idempotency_key:
+                    completed_data = {
+                        "status": "COMPLETED",
+                        "order_id": order_by_idempotency_key.id
+                    }
+
+                    try:
+                        await redis_client.eval(
+                            UPDATE_IDEMPOTENCY_KEY_SCRIPT,
+                            1,
+                            cache_key,
+                            cache_data["token"],
+                            json.dumps(completed_data),
+                            300
+                        )
+
+                    except RedisError:
+                        pass
+
                     return order_by_idempotency_key
                 
                 raise HTTPException(status_code=status.HTTP_409_CONFLICT,
@@ -96,7 +115,7 @@ async def create_order(order_data: OrderCreate, idempotency_key: str = Header(..
                 query = select(Order).options(
 
                     selectinload(Order.items),
-                    selectinload(Order.payment)
+                    selectinload(Order.payment).selectinload(Payment.transactions)
 
                 ).where(Order.id == cache_data["order_id"],
                         Order.user_id == current_user.id)
@@ -111,7 +130,7 @@ async def create_order(order_data: OrderCreate, idempotency_key: str = Header(..
                 # Find Order by Idempotency Key to query DB
                 query = select(Order).options(
                     selectinload(Order.items),
-                    selectinload(Order.payment)
+                    selectinload(Order.payment).selectinload(Payment.transactions)
                 ).where(
                     Order.user_id == current_user.id,
                     Order.idempotency_key == idempotency_key
@@ -138,7 +157,7 @@ async def create_order(order_data: OrderCreate, idempotency_key: str = Header(..
         query = select(Order).options(
 
             selectinload(Order.items),
-            selectinload(Order.payment)
+            selectinload(Order.payment).selectinload(Payment.transactions)
 
         ).where(Order.user_id == current_user.id,
                 Order.idempotency_key == idempotency_key)
@@ -183,6 +202,21 @@ async def create_order(order_data: OrderCreate, idempotency_key: str = Header(..
     #7. VALIDATE CART & CART ITEMS
 
     try:
+
+        # Check existing PENDING order
+        existing_pending_order = await db.scalar(
+            select(Order.id).where(
+                Order.user_id == current_user.id,
+                Order.status == "PENDING"
+            )
+        )
+
+        if existing_pending_order:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="You already have an unpaid order."
+            )
+        
         # Check cart 
         query = select(Cart).options(
 
@@ -450,7 +484,7 @@ async def create_order(order_data: OrderCreate, idempotency_key: str = Header(..
         order_query = select(Order).options( 
             
             selectinload(Order.items), 
-            selectinload(Order.payment)
+            selectinload(Order.payment).selectinload(Payment.transactions)
             
             ).where(Order.id == new_order.id)
 
@@ -488,7 +522,7 @@ async def create_order(order_data: OrderCreate, idempotency_key: str = Header(..
         # Find the Order created by another request
         query = select(Order).options(
             selectinload(Order.items),
-            selectinload(Order.payment)
+            selectinload(Order.payment).selectinload(Payment.transactions)
         ).where(
             Order.user_id == current_user.id,
             Order.idempotency_key == idempotency_key
@@ -566,8 +600,9 @@ async def get_order(db: AsyncSession = Depends(get_db),
 
     query = select(Order).options(
         selectinload(Order.items),
-        selectinload(Order.payment).selectinload(Payment.transactions)
-    ).where(Order.user_id == current_user.id)
+        selectinload(Order.payment).selectinload(Payment.transactions),
+        selectinload(Order.user)
+    ).where(Order.user_id == current_user.id).order_by(Order.created_at.desc())
 
     result = await db.execute(query)
 
@@ -583,7 +618,8 @@ async def get_order_id(order_id: int, db: AsyncSession = Depends(get_db),
     
     query = select(Order).options(
         selectinload(Order.items),
-        selectinload(Order.payment).selectinload(Payment.transactions)
+        selectinload(Order.payment).selectinload(Payment.transactions),
+        selectinload(Order.user)
     ).where(
         Order.id == order_id,
         Order.user_id == current_user.id
@@ -619,7 +655,7 @@ async def get_order_status_history(order_id: int, db: AsyncSession = Depends(get
 
 
     query = select(OrderStatusHistory).where(
-        OrderStatusHistory.order_id == order_id).order_by(OrderStatusHistory.created_at.desc())
+        OrderStatusHistory.order_id == order_id).order_by(OrderStatusHistory.created_at.asc())
 
     result = await db.execute(query)
 
@@ -628,71 +664,125 @@ async def get_order_status_history(order_id: int, db: AsyncSession = Depends(get
     return order_history
 
 
-# UPDATE ORDER
+# UPDATE ORDER - CANCEL
 @customer.patch("/{order_id}/cancel")
-async def update_order(order_id: int, db: AsyncSession = Depends(get_db),
-                   current_user: User = Depends(require_role("CUSTOMER"))
-                   ):
+async def update_order(
+    order_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_role("CUSTOMER"))):
+    
     try:
-        # Check order
-        query = select(Order).where(Order.id == order_id, 
-                                    Order.user_id == current_user.id).with_for_update()
-
-        result = await db.execute(query)
-
-        order = result.scalar_one_or_none()
+        # 1. Check order
+        order = (
+            await db.execute(
+                select(Order)
+                .where(
+                    Order.id == order_id,
+                    Order.user_id == current_user.id,
+                )
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
 
         if order is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                                detail="Order not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Order not found",
+            )
 
         if order.status != "PENDING":
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
-                                detail="Only pending orders can be cancelled")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Only pending orders can be cancelled",
+            )
 
+        # 2. Check payment
+        payment = (
+            await db.execute(
+                select(Payment)
+                .where(Payment.order_id == order.id)
+                .with_for_update()
+            )
+        ).scalar_one_or_none()
 
-        # Check order item & inventory
-        query = select(OrderItemInventory).join(OrderItem).where(OrderItem.order_id == order.id)
+        if payment:
+            if payment.payment_status == "SUCCESS":
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Paid orders cannot be cancelled",
+                )
 
-        result = await db.execute(query)
+            # 3. Check transactions
+            transactions = (
+                await db.execute(
+                    select(PaymentTransaction)
+                    .where(PaymentTransaction.payment_id == payment.id)
+                    .with_for_update()
+                )
+            ).scalars().all()
 
-        allocations = result.scalars().all()
+            for transaction in transactions:
+                if transaction.transaction_status == "SUCCESS":
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Paid orders cannot be cancelled",
+                    )
+
+                if transaction.transaction_status == "PENDING":
+                    raise HTTPException(
+                        status_code=status.HTTP_409_CONFLICT,
+                        detail=(
+                            "Payment is still pending. "
+                            "Please check payment status before cancelling."
+                        ),
+                    )
+
+        # 4. Release inventory
+        allocations = (
+            await db.execute(
+                select(OrderItemInventory)
+                .join(OrderItem)
+                .where(OrderItem.order_id == order.id)
+            )
+        ).scalars().all()
 
         for allocation in allocations:
-
-            query = select(Inventory).where(
-
-                Inventory.id == allocation.inventory_id
-
-            ).with_for_update()
-
-            result = await db.execute(query)
-
-            inventory = result.scalar_one()
+            inventory = (
+                await db.execute(
+                    select(Inventory)
+                    .where(Inventory.id == allocation.inventory_id)
+                    .with_for_update()
+                )
+            ).scalar_one()
 
             inventory.reserved_quantity -= allocation.quantity
 
-
+        # 5. Cancel order
         order.status = "CANCELLED"
 
-        order_history = OrderStatusHistory(
-
-            order_id=order.id,
-            changed_by=current_user.id,
-            status="CANCELLED",
-            note="Order cancelled by customer"
+        db.add(
+            OrderStatusHistory(
+                order_id=order.id,
+                changed_by=current_user.id,
+                status="CANCELLED",
+                note="Order cancelled by customer",
+            )
         )
-
-        db.add(order_history)
 
         await db.commit()
         await db.refresh(order)
 
+        return order
+
+    except HTTPException:
+        await db.rollback()
+        raise
+
     except Exception:
         await db.rollback()
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                                    detail="Failed to update order")
-
-    return order
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to cancel order",
+        )
 
 
