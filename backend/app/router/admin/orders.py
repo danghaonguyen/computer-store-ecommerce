@@ -9,6 +9,7 @@ from app.model_database.orders.order import Order
 from app.model_database.orders.order_item import OrderItem
 from app.model_database.orders.order_status_history import OrderStatusHistory
 from app.model_database.users.user import User
+from app.model_database.payments.payment import Payment
 from app.model_database.inventory.inventory import Inventory
 from app.model_database.orders.order_item_inventory import OrderItemInventory
 from app.model_database.inventory.stock_movement import StockMovement
@@ -163,7 +164,7 @@ async def get_order_id(order_id: int, db: AsyncSession = Depends(get_db),
                        ):
 
     query = (select(Order).options(selectinload(Order.items), 
-                                   selectinload(Order.payment), 
+                                   selectinload(Order.payment).selectinload(Payment.transactions), 
                                    selectinload(Order.user)).where(Order.id == order_id))
 
     result = await db.execute(query)
