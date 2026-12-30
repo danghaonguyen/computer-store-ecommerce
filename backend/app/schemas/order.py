@@ -64,12 +64,32 @@ class OrderItemResponse(BaseModel):
     model_config = {"from_attributes" : True}
 
 # OUTPUT ORDER PAYMENT
-class OrderPaymentResponse(BaseModel):
+class OrderPaymentTransactionResponse(BaseModel):
 
-    payment_status: str
-    payment_method: str
+    id: int
+    transaction_code: str | None
+    transaction_type: str
+    transaction_status: str
+    amount: Decimal
+    created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class OrderPaymentResponse(BaseModel):
+
+    id: int
+    payment_status: str
+    payment_method: str
+    amount: Decimal
+    paid_at: datetime | None = None
+
+    transactions: list[OrderPaymentTransactionResponse] = Field(
+        default_factory=list
+    )
+
+    model_config = {"from_attributes": True}
+
 
 
 # OUTPUT ORDER USER
