@@ -107,17 +107,25 @@ function PaymentResult() {
             <p className="payment-description">{error}</p>
 
             <div className="payment-actions">
-              <button
-                type="button"
-                className="payment-primary-button"
-                onClick={handleCheckPayment}
-                disabled={isChecking}
-              >
-                <RefreshCw size={17} className={isChecking ? 'spinning' : ''} />
-                {isChecking ? 'Checking...' : 'Try Again'}
-              </button>
+              {transactionId && (
+                <button
+                  type="button"
+                  className="payment-primary-button"
+                  onClick={handleCheckPayment}
+                  disabled={isChecking}
+                >
+                  <RefreshCw
+                    size={17}
+                    className={isChecking ? 'spinning' : ''}
+                  />
+                  {isChecking ? 'Checking...' : 'Try Again'}
+                </button>
+              )}
 
-              <Link to="/orders" className="payment-secondary-button">
+              <Link
+                to="/orders"
+                className="payment-secondary-button"
+              >
                 View My Orders <ArrowRight size={17} />
               </Link>
             </div>
@@ -132,14 +140,19 @@ function PaymentResult() {
             <span className="payment-status-label success-label">
               Payment confirmed
             </span>
+
             <h1>Payment successful!</h1>
+
             <p className="payment-description">
               Your payment has been completed successfully.
               Thank you for shopping with us!
             </p>
 
             <div className="payment-actions">
-              <Link to="/orders" className="payment-primary-button">
+              <Link
+                to="/orders"
+                className="payment-primary-button"
+              >
                 View My Orders <ArrowRight size={17} />
               </Link>
             </div>
@@ -154,22 +167,24 @@ function PaymentResult() {
             <span className="payment-status-label failed-label">
               Payment unsuccessful
             </span>
+
             <h1>Payment failed</h1>
+
             <p className="payment-description">
-              {payment.transactions?.find(
-                (item) => item.id === Number(transactionId)
-              )?.gateway_response
-                ? 'Your payment was rejected by the payment provider.'
-                : 'Your payment could not be completed. Please try again.'}
+              Your payment could not be completed.
+              Please visit your order details to try again.
             </p>
 
             <div className="payment-actions">
-              <Link to="/orders" className="payment-primary-button">
+              <Link
+                to="/orders"
+                className="payment-primary-button"
+              >
                 View My Orders <ArrowRight size={17} />
               </Link>
             </div>
           </div>
-        ) : (
+        ) : payment?.payment_status === 'PENDING' ? (
           <div className="payment-content">
             <div className="payment-status-icon pending">
               <Clock3 size={42} />
@@ -179,10 +194,13 @@ function PaymentResult() {
             <span className="payment-status-label pending-label">
               Awaiting confirmation
             </span>
+
             <h1>Payment is pending</h1>
+
             <p className="payment-description">
-              Your payment is still being processed. Please check again
-              in a moment. Your transaction has not been confirmed yet.
+              Your payment is still being processed.
+              Please check again in a moment.
+              Your transaction has not been confirmed yet.
             </p>
 
             <div className="payment-actions">
@@ -192,11 +210,40 @@ function PaymentResult() {
                 onClick={handleCheckPayment}
                 disabled={isChecking}
               >
-                <RefreshCw size={17} className={isChecking ? 'spinning' : ''} />
+                <RefreshCw
+                  size={17}
+                  className={isChecking ? 'spinning' : ''}
+                />
                 {isChecking ? 'Checking...' : 'Check Payment Status'}
               </button>
 
-              <Link to="/orders" className="payment-secondary-button">
+              <Link
+                to="/orders"
+                className="payment-secondary-button"
+              >
+                View My Orders <ArrowRight size={17} />
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="payment-content">
+            <div className="payment-status-icon error">
+              <AlertCircle size={38} />
+            </div>
+
+            <span className="payment-eyebrow">ZaloPay Payment</span>
+            <h1>Unknown payment status</h1>
+
+            <p className="payment-description">
+              We could not determine the current payment status.
+              Please check your order details.
+            </p>
+
+            <div className="payment-actions">
+              <Link
+                to="/orders"
+                className="payment-primary-button"
+              >
                 View My Orders <ArrowRight size={17} />
               </Link>
             </div>
