@@ -263,14 +263,6 @@ function CustomerHeader() {
 
             {activeDropdown === 'brands' && (
               <div className="catalog-dropdown">
-
-                <Link
-                  to="/products"
-                  onClick={closeCatalogDropdown}
-                >
-                  Tất cả thương hiệu
-                </Link>
-
                 {brands.length > 0 ? (
                   brands.map((brand) => (
                     <button
