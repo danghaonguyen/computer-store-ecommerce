@@ -14,6 +14,7 @@ from app.core.security import (
     )
 from app.model_database.users.role import Role
 from app.core.redis import redis_client, login_script
+from redis.exceptions import RedisError
 
 router = APIRouter(
     prefix="/auth",
@@ -86,43 +87,48 @@ async def login_user(user_data: UserLogin, db: AsyncSession = Depends(get_db)):
 
     cache_key = f"login_attempts:{user_data.email}"
 
-    attempts = await redis_client.get(cache_key)
+    try:
+        attempts = await redis_client.get(cache_key)
 
-    if attempts and int(attempts) >= 5:
-        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                            detail="Too many login attemps. Please try again later.")
+        if attempts and int(attempts) >= 5:
+            raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                                detail="Too many login attemps. Please try again later.")
 
-    query = select(User).options(
-        selectinload(User.roles)
-        ).where(User.email == user_data.email)
+        query = select(User).options(
+            selectinload(User.roles)
+            ).where(User.email == user_data.email)
 
-    data = await db.execute(query)
+        data = await db.execute(query)
 
-    user = data.scalar_one_or_none()
+        user = data.scalar_one_or_none()
 
-    if not user or not verify_password(user_data.password, user.password_hash):
+        if not user or not verify_password(user_data.password, user.password_hash):
 
-        attempts = await login_script(keys=[cache_key])
+            attempts = await login_script(keys=[cache_key])
 
-        if attempts == 1:
-            await redis_client.expire(cache_key, 60)
+            if attempts == 1:
+                await redis_client.expire(cache_key, 60)
 
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
-                            detail="Invalid email or password")
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,
+                                detail="Invalid email or password")
 
-    if not user.is_active:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
-                            detail="Account is disabled")
+        if not user.is_active:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                                detail="Account is disabled")
 
-    await redis_client.delete(cache_key)
+        await redis_client.delete(cache_key)
 
-    access_token = create_access_token({"sub": str(user.id)})
+        access_token = create_access_token({"sub": str(user.id)})
 
-    roles = [role.name for role in user.roles]
+        roles = [role.name for role in user.roles]
 
-    return {"access_token": access_token, 
-            "token_type": "bearer", 
-            "roles": roles}
+        return {"access_token": access_token, 
+                "token_type": "bearer", 
+                "roles": roles}
+
+    except RedisError:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="Login service is temporarily, unavailable. Please try again later.")
 
 
 @router.get("/me", response_model=UserResponse)
